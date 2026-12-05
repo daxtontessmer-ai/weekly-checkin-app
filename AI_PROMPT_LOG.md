@@ -1,0 +1,194 @@
+# Question 4: AI Prompts, Tools & How AI Improved the Work
+
+Running log for the Weekly Check-In & Emerging-Tech Evaluation app. Every prompt (in the Question 4
+thread and in the project chat) is copied **verbatim**, with Claude's response underneath.
+Newest prompts are added at the bottom. *(Submission checklist item 4.)*
+
+---
+
+## My first prompts: notebook planning pages
+
+I planned the whole app by hand first, then photographed these pages and gave them to Claude as the
+design spec. Claude built the app from them (transcription further down).
+
+**Page 1: data flow, AI-use metrics, AI tools**
+
+![Notebook page 1: data flow and metrics](design-notes/1-data-flow-and-metrics.jpg)
+
+**Page 2: how the weekly updates and new tech should be displayed**
+
+![Notebook page 2: dashboard display](design-notes/2-dashboard-display.jpg)
+
+**Page 3: the 8 Question 4 requirements**
+
+![Notebook page 3: requirements](design-notes/3-requirements.jpg)
+
+---
+
+## AI tools used
+
+| Tool | What it did in this project |
+|---|---|
+| **Claude (Opus 5.5) in a Claude Project** | Project coordinator: stored the exam instructions as shared project context and started a dedicated Question 4 work thread. |
+| **Claude Code (cloud session with access to my Mac's exam folder)** | Read my handwritten notebook photos, turned them into a build plan, wrote all the code (Node server, front end, Markdown pipeline), tested it, fixed bugs, and wrote the README, tutorial draft and this log. |
+| **Playwright + headless Chromium (driven by Claude)** | Automated browser tests: filled and submitted the form, opened pills, checked a second user sees the new entry, took screenshots in light and dark mode for visual review. |
+| **Node.js** | Runtime for the zero-dependency server and the command-line Markdown sender. |
+| **Pen + notebook (me)** | The original design: data flow, metrics, dashboard layout and requirements list. |
+
+---
+
+## Session 1: Sat Dec 5, 2026
+
+### Prompt 0 (project setup, before Question 4)
+> This is the total project as a whole. I need you to save this as an MD file and create a new file within my finder that is titled: AI Innovation FINAL EXAM. Put this md file in there as the "Exam Instructions".
+>
+> *(…full exam text pasted here; saved verbatim as `../Exam Instructions.md`…)*
+>
+> then connect that file as context to this project for everything we do
+
+**Result:** Claude created `~/Documents/AI Innovation FINAL EXAM/Exam Instructions.md` and saved it to project memory so every later thread uses the exam as context.
+
+### Prompt 1 (Question 4 kickoff), with 3 notebook photos attached
+> Good job, now I will upload several screenshots of the way that I want to approach this project. We're going to approach question 4 first, and I've written out ways that I would like to do it. So I've written out the requirements, and I've written out the way that I want the things to be displayed. The biggest things that I need you to do for question 4 and for the rest of the problems as well as we go through them. Again, this is just question 4, so you're just saving stuff to the question 4 folder, which I need you to create a question 4 folder within the folder that you already created for this project. And then everything that we do will go inside that folder, and that will be the directory for this project. You will see on one of those shots that I just gave you, those pictures, written out are the requirements that we need to submit. There's 8 requirements. The app, and then there's a dashboard that displays the entries. There's data storage, and there must be persistent data across all of the users that touch this. And then a file in the Q4 Finder that has all the AI prompts, tools that were used, and how AI improved my design or code. That's a big one. That's that's number 4, bullet point 4 in one of the screenshots that I gave you. And I need you to keep track of all the prompts that I give, and as well as the tools that are used and how AI improved the design or code and what we go back and forth on. And then 5th, a zip file at the end of the directory, the Q4 Finder directory file. And then I'll submit a tutorial of 1 to 2 paragraphs and a Loom video, and then screenshots of the dashboard that displays the weekly submissions, and screenshots of functional form to submit these weekly updates, as well as new AI tools that have been used.
+
+**Claude's response (summary):** Created the Question 4 folder, read the three notebook photos, built and tested the app, wrote this log, the README and a tutorial/Loom prep file, and zipped the folder. Reply: "Your Question 4 app is built and saved in Documents › AI Innovation FINAL EXAM › Question 4, along with the AI prompt log and Question 4 - Project.zip. To run it, open Terminal in that folder, type node server.js, and go to http://localhost:3000…" It also flagged two things to confirm: that "2 pills top of screen" means the two dashboard views, and that the database starts empty (optional demo data script).
+
+#### What AI read from my handwritten notes (transcribed by Claude from the HEIC photos)
+
+*Page 1: "AI Innovation – FINAL, Question 4"*
+- Flow: **Mac → stores MD file w/ inputs → daily send to central repo → track key metrics of employee AI use → no human contact → FINAL DASHBOARD** (bracketed as the "status check").
+- Metrics for progress update: minutes AI spent working vs. human interaction · total token input from employee · # Qs/challenges from human · time reviewing AI outputs · AI summary of how much it did from human input (how much done without a human in the loop).
+- AI tools: allow picture submission, video, audio.
+
+*Page 2: "Q4 Data Display, weekly updates"*
+- Graph stats at the top → update metrics.
+- Pill: **"NAME: summary of week"** (10–20 words total); click on the pill and it shows this for every person: individual stats (small chart), outputs (deliverables): what deliverables were accomplished.
+- **NEW TECH DISPLAY**, organize by tool. Pill = **Tool Name + Rating + Link**; click pill to open description; description includes use, difficulties, how others could use.
+
+*Page 3: "Question 4 Requirements"*
+1. App w/ required user submits
+2. Dashboard display entries (2 pills top of screen, 1 go to each)
+3. Data storage so data persists between different users (can use text file: Excel, CSV or JSON)
+4. File in Q4 Finder file w/ AI prompts, tools used, how AI improved design or code
+5. ZIP of full Q4 Finder directory file
+6. Tutorial 1–2 paragraph + Loom video of app
+7. Screenshot dashboard w/ weekly submissions
+8. Screenshot of functional form
+
+#### How Claude interpreted the design (decisions made, open to change)
+- "2 pills top of screen, 1 go to each" → two navigation pills in the header: **Weekly Updates** and **New Tech**, plus a separate **+ Submit check-in** button for the form.
+- "Mac → MD file → daily send to central repo" → every check-in is stored in a shared JSON database **and** mirrored as a Markdown file in `data/central-repo/`; a small script (`tools/send-checkin.js`) lets a Mac/agent send a Markdown check-in automatically (no form needed), and the form has an **Import .md** button.
+- Storage choice: **JSON file on a Node server** (allowed by the exam: "JSON file … as long as it loads and reloads in the browser"). Picked because it needs no accounts or installs, works offline for the Loom, and is easy to show in the video. Server listens on the local network so classmates can use it from their own laptops (multi-user).
+- The AI-use metrics from my notebook became a dedicated form section and drive the top chart and the per-person "individual stats."
+- Picture/video/audio uploads were added to each tool evaluation and play inline in the New Tech view.
+
+#### How AI improved the design
+- Suggested showing chart values in a **Table view** too, so every number is readable without hovering (accessibility), and kept the chart to a single minutes axis instead of mixing minutes and tokens on one chart (tokens/questions became stat tiles).
+- Grouped New Tech **case-insensitively by tool name** and averaged ratings, so "Cursor" from two people is one pill with "2 evaluations."
+- Added live auto-refresh (every 8 s) so a teammate's submission appears on everyone's dashboard without reloading: makes the multi-user requirement visible in the Loom.
+- Added server-side validation (required fields, 1–5 rating, file type/size limits) so bad data can't get into the shared database even if someone bypasses the form.
+
+#### How AI improved the code
+- Zero dependencies (only built-in Node modules) → nothing to install, `node server.js` just works.
+- **Safe concurrent writes:** submissions are queued and written atomically (temp file + rename), so two people submitting at once can't corrupt `checkins.json`.
+- **Security basics:** all user text is rendered with `textContent` (no HTML injection), links are limited to http/https, static file paths are checked so `/uploads/../server.js` is refused (tested: 404).
+- Markdown conversion lives in one shared module (`lib/markdown.js`) used by the server, the command-line sender and the browser import button.
+
+#### How AI helped debugging (found by Claude's automated browser tests, then fixed)
+| # | Bug found | Fix |
+|---|---|---|
+| 1 | Leaving a metric blank saved it as **0** (`Number(null) === 0`), which dragged the team "% done without human" average from 60% down to 33%. | Blank now stays blank (`null`) and is excluded from averages. |
+| 2 | The "minutes" axis title overlapped the "500" tick label on the team chart. | Removed the overlapping label; unit is stated in the chart subtitle. |
+| 3 | Individual stats chart showed an empty axis with "0 0 0" for people with no metrics, and a vague "Minutes" row label. | Rebuilt as three labeled bars (AI working / Human interaction / Reviewing) with values, plus a "No AI time metrics reported" empty state. |
+| 4 | Avatar initials showed "D–" for names like "Demo – Alex Rivera." | Initials skip punctuation-only words. |
+| 5 | Required "*" markers and "(optional)" wrapped onto their own line above each form field. | Fixed the form label layout in CSS. |
+| 6 | Same tool typed as "cursor" and "Cursor" displayed lowercase. | Display name prefers the capitalized spelling. |
+| 7 | In dark mode, white text on the light-blue active pill/button was hard to read. | Dark-mode accent buttons use dark text. |
+
+#### Verified by testing (Dec 5)
+- Form submission with all fields, star rating, deliverables and metrics → saved and shown immediately.
+- A **second browser session** sees the new entry (multi-user).
+- **Server restart:** stopped and restarted the server; all check-ins reloaded from `data/checkins.json` (persistence).
+- Markdown → server via `tools/send-checkin.js`; server → Markdown in `data/central-repo/`.
+- Image attachment upload and display; validation errors for missing fields; CSV/JSON export downloads.
+
+### Prompt 2 (project chat)
+> can we pull up the project right here so we can iterate in the chat?
+
+**Claude's response:** Coordinator: "Yes, I'm publishing a live preview you can open here, which updates as you ask for changes, and your prompts keep going into the log." Claude then built a single-file version of the app (`preview/preview.html`, generated by `scripts/build-preview.js`) with demo data and browser-only storage, since the Node server can't run inside the chat, and published it as an interactive preview: [Q4 Check-In App Preview](https://claude.ai/artifact/HSmbYEFSJ4TQi5thbkTDxV). Exports show the CSV with a Copy button because downloads are blocked in the preview.
+
+**AI debugging moment:** the first preview build threw "Invalid or unexpected token." Claude traced it to JavaScript's `String.replace()` treating `$'` and `` $` `` inside the inlined code as special replacement patterns, which corrupted a regular expression in `lib/markdown.js`. Fixed by passing the replacement as a function; re-tested in a browser with zero errors.
+
+### Prompt 3 (project chat)
+> and again keep track of all prompts in a singular md file in our project Q4 file
+
+**Claude's response:** Coordinator: "Every prompt, including ones you send here, goes into one file in your Question 4 folder: AI_PROMPT_LOG.md." Claude also saved this as a standing rule in project memory for all later questions.
+
+### Prompt 4 (project chat)
+> and can that same project then be turned into a format that can be accessed by others without claude and have the data be persistant?
+
+**Claude's response:** Coordinator: "Yes, we can host it free on a public link with a real database so anyone can submit and entries persist. I'm setting that up and you'll only need to do a quick account sign-up." Claude researched current free tiers (Render free services sleep after 15 min idle and **wipe their disk** on restart; Supabase free projects pause after ~1 week idle) and chose **Render (hosting) + Supabase (database + file storage)**. Changes:
+- New `lib/store.js`: the server now has two storage backends. With no settings it uses the local JSON file as before; with `SUPABASE_URL` + `SUPABASE_KEY` it saves check-ins to a Postgres table and attachments + Markdown copies to Supabase Storage, so data survives Render restarts.
+- `supabase/schema.sql` (one-time database setup), `render.yaml` (one-click Render blueprint), `.env.example`, `.gitignore`, and `DEPLOY.md` with step-by-step instructions.
+- Tested the Supabase code against a local mock of Supabase's REST and Storage APIs (create, list, delete, file upload, file cleanup) and re-tested local JSON mode in the browser.
+
+**Design improvement from AI:** Claude warned that hosting the JSON-file version on a free host would silently lose all data on every restart, which would fail the persistence requirement, so the database had to move to Supabase.
+
+### Prompt 5 (project chat)
+> put your responses to the prompts that I enter as well when they go into the prompt log
+
+**Claude's response:** Added a "Claude's response" under every prompt in this log (including earlier ones) and saved the rule in project memory.
+
+### Prompt 6 (project chat)
+> Put my screenshots at the top of the prompt log folder because those were prompts. that is the pictures of my writign in my journall planning out the project
+
+**Claude's response:** Converted the three iPhone HEIC photos to JPG, rotated them upright so the handwriting reads correctly, saved them in `design-notes/`, and embedded them at the top of this log as my first prompts.
+
+---
+### Prompt 7 (Question 4 thread)
+> I want the dispaly on the first page to be a vertical graph not horizontal. but the same idea with the type of chart you already have
+
+**Claude's response:** "On it. I'm switching the chart to vertical columns now and will send the updated preview link shortly." Rebuilt the team "Update metrics" chart as a **vertical grouped column chart** (one group per person; AI working / human interaction / reviewing side by side; minutes on the y-axis; same colors, legend, hover tooltips and Table view). The individual-stats chart inside each person's pill became vertical too so the page matches (that's also how the notebook sketch draws it). Re-tested in the browser, fixed a "min" axis label that overlapped the top tick, and republished the preview.
+
+### Prompt 8 (Question 4 thread)
+> thre's no place to submit a new tech update
+
+**Claude's response:** "Good catch. I'm adding a "+ Submit new tech" button and a tech-only form on the New Tech page." Until now, tools could only be submitted inside a full weekly check-in.
+
+### Prompt 9 (Question 4 thread)
+> put a button at the top of the interface
+
+**Claude's response:** Put the **+ Submit new tech** button in the top bar next to **+ Submit check-in**, so it's on every page. It opens a short "New tech evaluation" form (name, team, week + one or more tools with rating, description, use, difficulties, how others could use it, and attachments) that skips the status and metrics sections. Changes:
+- Server accepts a `type: "tech"` submission and only requires name, team and at least one tool; it's saved in the same shared database and gets its own Markdown copy in the central repo.
+- Tech-only entries appear on the **New Tech** page (the new tool opens automatically after submitting) and in the Tools CSV, but not as people pills, charts or rows in the Check-ins CSV, so the weekly metrics stay accurate.
+- Tested both buttons end to end in the browser (server version and preview) with no errors.
+
+### Prompt 10 (Question 4 thread)
+> change the summary requirement in the form to 0-20 words
+>
+> based on the context file Based on the context file that I gave you, do you think that we should have 2 separate forms, one for the weekly update and one for the new tech submission? That's sort of what I was thinking. Also, my idea would be that the weekly update would be an update that would automatically occur through whatever integrated AI tool the company chose to use, and then this would track the usage for each individual and then provide those metrics so that each individual does not have to provide those themselves. But these metrics would be tracked in the background and then automatically sent. And it's not something that would have to be set up by the employees. It's something that the tech team would already have integrated. And so then it's more of an analysis or a review, performance review of each individual, tracking how they use AI and not seeking their input, their personal input, but just seeing how they use it. The difference being their personal input is asking for their rating or the way that they use tools or what they like and don't, what's difficult. But in this case, it's just the straight up objective facts of how they're using it. And we can see whether or not they're leaning on it as a crutch or they're actually using it to be innovative.
+
+**Claude's response:** "Yes, I'd split them. The one catch is that the exam lists the tool fields inside the Weekly Check-In Form, so the card above asks how far to separate them. Your auto-tracked metrics idea is stronger than self-reporting, so I'm building it in…" Claude asked (decision card) whether the weekly form should keep a short tools list or drop tools entirely, recommending keeping it because the exam lists tool fields under the check-in form.
+
+**How AI improved the design:** Claude flagged a rubric risk in the user's idea (removing tool fields from the weekly form could cost points) and proposed a compromise. It also turned "crutch vs. innovative" into objective, explainable signals instead of a subjective score: review time ÷ AI time, questions per AI hour, and % of work done without a human in the loop, with the reasons listed next to each badge and a note that it's a coaching heuristic, not a verdict.
+
+### Prompt 11 (Question 4 thread)
+> Okay, let's have there be two forms. One form contains all of it, and that's the weekly update form where you can still go and submit a tech submission. But let's have the tech submission just be a pill in that form, and you have to click on that pill to enter further information. So it's not encouraging them necessarily to enter that. And then let's have a separate form that only links to the new tech submission. So the button at the top of the screen will now only link to the new tech submission will only link to the new tech submission part of the form, but the weekly update will still have the tech part of the form.
+
+**Claude's response:** Built it as described, together with Prompt 10:
+- **Weekly update form:** the AI-metric questions are gone (replaced by a note that usage is tracked automatically). The summary is optional with a live "x/20 words" counter, and the server rejects summaries over 20 words. The tech section is hidden behind an optional **"+ New tech evaluated this week?"** pill. Tools are only sent if it's opened.
+- **+ Submit new tech** (top button) opens the tech-only form.
+- **Auto-tracked usage:** new `POST /api/usage` endpoint (protected by `USAGE_API_KEY` when hosted), new `lib/usage.js` (aggregates per person/week and computes the usage pattern), `tools/usage-agent.js` (simulates the AI platform's daily feed), a `usage_events` table in `supabase/schema.sql`, and an **AI usage CSV** export. The check-ins CSV now joins each person's auto-tracked weekly totals and pattern.
+- **Dashboard:** chart and tiles now come from auto-tracked data (labeled "Auto-tracked"); each person's pill shows a badge (▲ Innovating / Developing / ⚠ Possible crutch), and opening it shows the stats, the reasons behind the badge, and the AI platform's summary.
+
+**AI debugging moments:**
+- The page went blank after adding `lib/usage.js`: both shared library files declared a top-level `const api`, which collides when loaded as plain browser scripts ("Identifier 'api' has already been declared"). Renamed to `usageApi` / `mdApi`.
+- The preview's export code had a mismatched bracket after an automated edit, which silently broke the whole preview. Caught by the browser test and fixed.
+- With an empty database the dashboard never rendered, because the "did data change?" check compared empty to empty. Added a first-load flag.
+
+### Prompt 12 (Question 4 thread)
+> now will my submission through this demo be saved in the persistant data? You should save it so it can be accessed by whoever desires to access it
+
+**Claude's response:** "Not yet. The preview only saves to your own browser. I'm checking whether I can give the preview a shared database." Claude then gave the online preview its own **shared database**: submissions from the preview link are now saved for everyone who opens it, update live, and survive reloads (a localStorage fallback is still used if the file is opened offline). The shared database was seeded with the same clearly-labeled demo check-ins and simulated usage. Limits explained to the user: people need a Claude login to open the link, only people with Contributor (or higher) access can submit, and attachments are capped at ~150 KB in the preview. A no-login public URL for anyone still needs the Render + Supabase deploy (`DEPLOY.md`).
+
+<!-- Add later prompts below, each verbatim with Claude's response. -->

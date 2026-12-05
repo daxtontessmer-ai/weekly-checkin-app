@@ -1,0 +1,16 @@
+# Render Blueprint: New → Blueprint → pick this repo. Render reads this file.
+services:
+  - type: web
+    name: weekly-checkin-app
+    runtime: node
+    plan: free
+    buildCommand: "echo 'no dependencies to install'"
+    startCommand: node server.js
+    healthCheckPath: /api/health
+    envVars:
+      - key: SUPABASE_URL
+        sync: false   # Render asks you to paste it during setup
+      - key: SUPABASE_KEY
+        sync: false   # Supabase "secret" (or legacy service_role) key, never the publishable/anon key
+      - key: USAGE_API_KEY
+        generateValue: true   # only the AI platform's usage feed (tools/usage-agent.js) knows this key

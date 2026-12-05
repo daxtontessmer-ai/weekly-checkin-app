@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Weekly Check-In &amp; Tech Evaluation</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">◆</span>
+      <div>
+        <h1>Innovation Team Check-In</h1>
+        <p class="sub">Weekly status updates + emerging-tech evaluations</p>
+      </div>
+    </div>
+    <nav class="pills" aria-label="Main views">
+      <button class="pill nav-pill" data-view="updates" aria-pressed="true">Weekly Updates</button>
+      <button class="pill nav-pill" data-view="tech" aria-pressed="false">New Tech</button>
+    </nav>
+    <div class="top-actions">
+      <span class="sync" id="sync" title="Data is stored on the shared server and refreshes automatically">● Live</span>
+      <button class="btn" data-view="tech-form" id="newTechBtn">+ Submit new tech</button>
+      <button class="btn primary" data-view="form" id="newBtn">+ Submit check-in</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ================= WEEKLY UPDATES ================= -->
+    <section id="view-updates" class="view">
+      <div class="toolbar">
+        <label>Week <select id="weekFilter"></select></label>
+        <label>Team <select id="teamFilter"></select></label>
+        <label class="grow">Search <input id="search" type="search" placeholder="Name, summary, tool…"></label>
+        <div class="export">
+          <span class="muted">Export</span>
+          <a class="btn small" href="/api/export?format=csv" download>Check-ins CSV</a>
+          <a class="btn small" href="/api/export?format=tools" download>Tools CSV</a>
+          <a class="btn small" href="/api/export?format=usage" download>AI usage CSV</a>
+          <a class="btn small" href="/api/export?format=json" download>JSON</a>
+        </div>
+      </div>
+
+      <div class="tiles" id="tiles"></div>
+
+      <div class="card chart-card">
+        <div class="card-head">
+          <div>
+            <h2>AI usage: AI vs. human time <span class="auto-tag">Auto-tracked</span></h2>
+            <p class="muted">Sent automatically by the company's AI platform, not entered by employees. Minutes per person (y-axis) for the selected week(s). Hover a bar for the value; switch to Table for every number.</p>
+          </div>
+          <div class="legend" id="teamLegend"></div>
+        </div>
+        <div id="teamChart" class="chart"></div>
+      </div>
+
+      <div class="section-head">
+        <h2>Summaries of the week</h2>
+        <div class="seg" role="group" aria-label="Layout">
+          <button class="seg-btn" data-layout="pills" aria-pressed="true">Cards</button>
+          <button class="seg-btn" data-layout="table" aria-pressed="false">Table</button>
+        </div>
+      </div>
+      <p class="muted hint">Click a person's pill to open their auto-tracked AI stats, usage pattern, deliverables and details.</p>
+      <div id="people"></div>
+      <div id="peopleTable" hidden></div>
+    </section>
+
+    <!-- ================= NEW TECH ================= -->
+    <section id="view-tech" class="view" hidden>
+      <div class="toolbar">
+        <label>Week <select id="techWeekFilter"></select></label>
+        <label>Sort by
+          <select id="techSort">
+            <option value="rating">Highest rated</option>
+            <option value="count">Most evaluated</option>
+            <option value="recent">Most recent</option>
+            <option value="az">A–Z</option>
+          </select>
+        </label>
+        <label class="grow">Search <input id="techSearch" type="search" placeholder="Tool name or description…"></label>
+        <div class="export">
+          <span class="muted">Export</span>
+          <a class="btn small" href="/api/export?format=tools" download>Tools CSV</a>
+        </div>
+      </div>
+      <p class="muted hint">Organized by tool. Click a tool's pill to open its description, how it was used, difficulties and how others could use it.</p>
+      <div id="tools"></div>
+    </section>
+
+    <!-- ================= FORM ================= -->
+    <section id="view-form" class="view" hidden>
+      <form id="form" class="card form" novalidate>
+        <div class="form-head">
+          <div>
+            <h2 id="formTitle">Weekly check-in</h2>
+            <p class="muted" id="formIntro">Fields marked <span class="req">*</span> are required. Everything you submit is saved to the shared team database.</p>
+          </div>
+          <label class="btn small file-btn checkin-only" title="Fill this form from a Markdown check-in file (see templates/checkin-template.md)">
+            Import .md
+            <input type="file" id="mdImport" accept=".md,text/markdown,text/plain" hidden>
+          </label>
+        </div>
+
+        <fieldset>
+          <legend>About you</legend>
+          <div class="grid3">
+            <label>Your name <span class="req">*</span><input name="name" required autocomplete="name"></label>
+            <label>Team or department <span class="req">*</span><input name="team" required list="teamList"></label>
+            <label>Week of <input type="date" name="weekOf"></label>
+          </div>
+          <datalist id="teamList"></datalist>
+        </fieldset>
+
+        <fieldset class="checkin-only">
+          <legend>Status update</legend>
+          <label>Summary of your week <span class="muted">(optional, up to 20 words)</span>
+            <input name="summary" maxlength="300" placeholder="e.g. Shipped the onboarding agent prototype and tested three new coding copilots.">
+            <span class="counter" id="wordCount">0 words</span>
+          </label>
+          <label>Weekly accomplishments <span class="req">*</span><textarea name="accomplishments" rows="4" required></textarea></label>
+          <label>Deliverables / outputs <span class="muted">(one per line)</span><textarea name="deliverables" rows="3" placeholder="Prototype demo video&#10;Evaluation memo"></textarea></label>
+          <div class="grid2">
+            <label>Goals for the upcoming week <span class="req">*</span><textarea name="goals" rows="3" required></textarea></label>
+            <label>Major challenges / blockers <span class="req">*</span><textarea name="blockers" rows="3" required placeholder="Write &quot;None&quot; if nothing is blocking you"></textarea></label>
+          </div>
+        </fieldset>
+
+        <p class="auto-note checkin-only">AI usage (minutes, tokens, questions, review time, autonomy) is tracked automatically by the company's AI platform. You don't enter it here.</p>
+
+        <fieldset>
+          <legend><span id="toolsLegend">New tools or technologies evaluated this week</span> <span class="req tech-only">*</span></legend>
+          <button type="button" class="pill tool-toggle checkin-only" id="toolToggle" aria-expanded="false">+ New tech evaluated this week? <span class="muted">(optional)</span></button>
+          <div id="toolArea">
+            <div id="toolRows"></div>
+            <button type="button" class="btn" id="addTool">+ Add another tool</button>
+          </div>
+        </fieldset>
+
+        <div class="form-errors" id="formErrors" role="alert" hidden></div>
+        <div class="form-actions">
+          <button type="button" class="btn" id="cancelForm">Cancel</button>
+          <button type="submit" class="btn primary" id="submitBtn">Submit check-in</button>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <template id="toolTpl">
+    <div class="tool-row card inset">
+      <div class="tool-row-head">
+        <strong class="tool-num">Tool 1</strong>
+        <button type="button" class="link remove-tool">Remove</button>
+      </div>
+      <div class="grid2">
+        <label>Name of tool / tech <span class="req">*</span><input data-f="name" placeholder="e.g. Cursor"></label>
+        <label>Link <span class="muted">(optional)</span><input data-f="link" type="url" placeholder="https://"></label>
+      </div>
+      <div class="rating-field">
+        <span>Your rating <span class="req">*</span></span>
+        <div class="stars" role="radiogroup" aria-label="Rating, 1 to 5 stars"></div>
+        <span class="rating-text muted">Not rated</span>
+      </div>
+      <label>Short description <span class="req">*</span><textarea data-f="description" rows="2" placeholder="What is it?"></textarea></label>
+      <div class="grid3">
+        <label>How you used it<textarea data-f="use" rows="2"></textarea></label>
+        <label>Difficulties<textarea data-f="difficulties" rows="2"></textarea></label>
+        <label>How others could use it<textarea data-f="othersUse" rows="2"></textarea></label>
+      </div>
+      <label>Pictures, video or audio <span class="muted">(optional, up to 5 files, 40 MB each)</span>
+        <input type="file" data-f="files" multiple accept="image/*,video/*,audio/*">
+      </label>
+      <div class="file-list muted"></div>
+    </div>
+  </template>
+
+  <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/lib/markdown.js"></script>
+  <script src="/lib/usage.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

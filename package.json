@@ -1,0 +1,13 @@
+{
+  "name": "weekly-checkin-tech-eval",
+  "version": "1.0.0",
+  "description": "Weekly status check-in + emerging-tech evaluation app (AI Innovation Final, Question 4)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node scripts/seed-demo.js",
+    "send": "node tools/send-checkin.js"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}

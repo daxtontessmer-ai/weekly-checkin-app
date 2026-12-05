@@ -1,0 +1,9 @@
+node_modules/
+.env
+.DS_Store
+*.zip
+data/uploads/*
+!data/uploads/.gitkeep
+data/central-repo/*
+!data/central-repo/.gitkeep
+data/checkins.json.tmp
