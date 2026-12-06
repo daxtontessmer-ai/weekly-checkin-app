@@ -191,4 +191,24 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** "Not yet. The preview only saves to your own browser. I'm checking whether I can give the preview a shared database." Claude then gave the online preview its own **shared database**: submissions from the preview link are now saved for everyone who opens it, update live, and survive reloads (a localStorage fallback is still used if the file is opened offline). The shared database was seeded with the same clearly-labeled demo check-ins and simulated usage. Limits explained to the user: people need a Claude login to open the link, only people with Contributor (or higher) access can submit, and attachments are capped at ~150 KB in the preview. A no-login public URL for anyone still needs the Render + Supabase deploy (`DEPLOY.md`).
 
+### Prompt 13 (Question 4 thread)
+> whawt do u mean by deply
+
+**Claude's response:** Explained that deploying means putting the app on the internet at its own public address (e.g. `weekly-checkin.onrender.com`) so anyone can use it without Claude and without the laptop running. It compared the three options (local `node server.js`, the Claude preview link, a hosted deploy) and noted the exam accepts "a live URL OR a video recording," so deploying is optional extra credit-style polish.
+
+### Prompt 14 (Question 4 thread)
+> Yes, I'm ready to deploy it. Let's see what it looks like.
+
+**Claude's response:** Tried to create the GitHub repo automatically, but the session isn't allowed to create new repositories, so Claude committed the code locally and asked Daxton to create an empty `weekly-checkin-app` repo at github.com/new (and start the Supabase sign-up meanwhile).
+
+### Prompt 15 (Question 4 thread)
+> are we sure the github does not need to be visible by my professor. wouldn'tw e want to make it public
+
+**Claude's response:** The exam only requires a ZIP, but a **public** repo is a good idea: there are no secrets in the code (database keys live in Render's settings, and the commit uses GitHub's no-reply email), Render can deploy a public repo straight from its URL without linking accounts, and the professor can browse the code and this log online.
+
+### Prompt 16 (Question 4 thread)
+> ok it's created
+
+**Claude's response:** Attached the new repo and pushed the code: https://github.com/daxtontessmer-ai/weekly-checkin-app (public, branch `main`). Then gave the Supabase and Render steps.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
