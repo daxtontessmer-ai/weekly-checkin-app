@@ -344,4 +344,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Render + Supabase is the option that does exactly that: Render runs one public copy of the app at one web address, and every submission from anywhere is saved to the single Supabase database, so a reload shows everyone's entries, with no login and no laptop running. Local `node server.js` only works on the same Wi-Fi while the laptop is on, and the Claude preview link needs a Claude account and Contributor access for each person. Next step: finish the 5-minute Render setup and send the link so Claude can test it from a different machine.
 
+### Prompt 39 (Question 4 thread)
+> Let's get the render set up.
+
+**Claude's response:** Started a step-by-step walkthrough: (1) copy the Supabase Project URL (Project Settings → Data API) and Secret key (API Keys) into a private note; (2) sign up at render.com with GitHub. Next steps come once he's on the Render dashboard.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
