@@ -284,4 +284,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** That's fine: signing in with GitHub only creates the Supabase login and doesn't link the code. Continue with Create new project, then run the SQL.
 
+### Prompt 29 (Question 4 thread)
+> clicked ccreate proejct
+
+**Claude's response:** Once the project finishes provisioning: SQL Editor → New query → paste the schema SQL (pasted right in the chat) → Run → expect "Success. No rows returned." Added a `grant all … to service_role` line to `supabase/schema.sql` so the server's secret key can use the tables even if auto-expose was turned off. Then copy the Project URL and Secret key privately.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->

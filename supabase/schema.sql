@@ -22,6 +22,9 @@ create table if not exists public.usage_events (
 create index if not exists usage_events_day_idx on public.usage_events (day desc);
 alter table public.usage_events enable row level security;
 
+-- Make sure the server's secret key can use both tables even if "auto-expose new tables" was off.
+grant all on public.checkins, public.usage_events to service_role;
+
 -- Public bucket so attached pictures / video / audio can be shown in the dashboard.
 insert into storage.buckets (id, name, public)
 values ('checkin-files', 'checkin-files', true)
