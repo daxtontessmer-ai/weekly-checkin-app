@@ -339,4 +339,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Clarified that the ZIP holds the full app (run with `node server.js`), not a single HTML page, and storage depends on how it runs: locally it saves to a shared JSON file (`data/checkins.json`), on Render with the Supabase keys it saves to the SQL (Postgres) database, and double-clicking `preview/preview.html` only saves to that browser (so don't demo with it). The professor requires a live URL or a video, so Render is optional: either skip it and reword the "SQL database" sentence to "a shared database file on the server," or finish Render (Supabase is already done) so the sentence is accurate and there's a real link. Recommended finishing Render.
 
+### Prompt 38 (Question 4 thread)
+> Doesn't the professor require that it's persistent no matter who uploads data? So which one of these options would keep the same data on the app no matter if I was submitting this from a computer in China, or say we have two people, me submitting it right here in my house and then someone submitting it at the university. And then I reload my page and I can see the stuff that they put. How do we get that to happen?
+
+**Claude's response:** Render + Supabase is the option that does exactly that: Render runs one public copy of the app at one web address, and every submission from anywhere is saved to the single Supabase database, so a reload shows everyone's entries, with no login and no laptop running. Local `node server.js` only works on the same Wi-Fi while the laptop is on, and the Claude preview link needs a Claude account and Contributor access for each person. Next step: finish the 5-minute Render setup and send the link so Claude can test it from a different machine.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
