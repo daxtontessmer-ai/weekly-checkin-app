@@ -305,4 +305,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Diagnosed it as a brand-new project still finishing setup (or a just-reset password still applying), not a problem with the SQL. Fix: wait 2 to 3 minutes, refresh the page and run again; if it still fails after ~5 minutes, check the project status on the home page.
 
+### Prompt 32 (Question 4 thread)
+> give me what I need to finish the rest of the project and we'll come back to this. remind me in 5 minutes
+
+**Claude's response:** Set a 5-minute reminder to retry the Supabase SQL. Rewrote `TUTORIAL_AND_LOOM_PREP.md` to match the current app: the submission list, a new 2-paragraph tutorial draft (department dropdown, required summary, AI usage report upload, shared storage), a 7-step Loom outline including the persistence demo (reload + second device), a screenshot checklist, and a sample `ai-usage-report.md` for demoing the upload.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
