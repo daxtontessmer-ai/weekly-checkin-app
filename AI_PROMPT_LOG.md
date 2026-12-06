@@ -279,4 +279,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Yes, enable the Data API, because the app reads and writes Supabase through it (REST). Keep the `public` schema, leave "automatically expose new tables" on, RLS either way (the SQL turns it on and the secret key bypasses it), pick a US region and the Free plan, then Create new project and run the SQL.
 
+### Prompt 28 (Question 4 thread)
+> i connected github by the way to create the account
+
+**Claude's response:** That's fine: signing in with GitHub only creates the Supabase login and doesn't link the code. Continue with Create new project, then run the SQL.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
