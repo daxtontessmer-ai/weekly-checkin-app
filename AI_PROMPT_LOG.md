@@ -366,4 +366,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Sent a direct link to the project's API Keys page. Explained that secret keys are hidden behind an eye or copy button, and to click "Add new secret key" if the list is empty; on the Legacy API Keys tab, the `service_role` key (Reveal) works too. Warned not to use the publishable or anon key, and offered to look at a screenshot with the key covered.
 
+### Prompt 43 (Question 4 thread)
+> where do I put it. its copised
+
+**Claude's response:** Keep it in Notes for a moment, then: Render → sign in with GitHub → + New → Web Service → Public Git Repository (repo URL) → Name `ai-logger`, Node, main, build `npm install`, start `node server.js`, Free → Environment Variables `SUPABASE_URL` (Project URL), `SUPABASE_KEY` (paste the secret key here), `USAGE_API_KEY` (any long random text) → Deploy Web Service → send the onrender.com link once it says Live.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
