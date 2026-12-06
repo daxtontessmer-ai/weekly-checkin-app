@@ -349,4 +349,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Started a step-by-step walkthrough: (1) copy the Supabase Project URL (Project Settings → Data API) and Secret key (API Keys) into a private note; (2) sign up at render.com with GitHub. Next steps come once he's on the Render dashboard.
 
+### Prompt 40 (Question 4 thread)
+> where are project settings
+
+**Claude's response:** Pointed to the gear icon at the bottom of Supabase's left icon bar (or the API Keys page URL as a shortcut); Data API has the Project URL and API Keys has the Secret key.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
