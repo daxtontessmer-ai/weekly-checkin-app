@@ -334,4 +334,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Supabase setup is done. Gave the Render steps: sign up with GitHub → New + → Web Service → Public Git Repository (repo URL) → Name `ai-logger`, Node, branch main, build `npm install`, start `node server.js`, Free → environment variables `SUPABASE_URL`, `SUPABASE_KEY`, `USAGE_API_KEY` → Deploy, then send the onrender.com link (never the keys) so Claude can test it.
 
+### Prompt 37 (Question 4 thread)
+> Saying I don't have to do that if I don't submit the preview, but I submit the actual HTML page that you already have in the zip file, and which is also the way he told me to submit it.
+
+**Claude's response:** Clarified that the ZIP holds the full app (run with `node server.js`), not a single HTML page, and storage depends on how it runs: locally it saves to a shared JSON file (`data/checkins.json`), on Render with the Supabase keys it saves to the SQL (Postgres) database, and double-clicking `preview/preview.html` only saves to that browser (so don't demo with it). The professor requires a live URL or a video, so Render is optional: either skip it and reword the "SQL database" sentence to "a shared database file on the server," or finish Render (Supabase is already done) so the sentence is accurate and there's a real link. Recommended finishing Render.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
