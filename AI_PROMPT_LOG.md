@@ -262,4 +262,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Step-by-step Supabase setup: (1) sign in at supabase.com with GitHub → New project `weekly-checkin`, US region; (2) copy `supabase/schema.sql` from the GitHub repo → SQL Editor → New query → Run → confirm `checkins` and `usage_events` tables in Table Editor; (3) copy the Project URL (Project Settings → Data API) and the Secret key `sb_secret_…` (API Keys), kept in a private note and never pasted in chat. Next: Render setup using those two values.
 
+### Prompt 25 (Question 4 thread)
+> it asks to create new orgnization do i do that
+
+**Claude's response:** Yes. A Supabase organization is just the account container for projects. Name it anything, Type: Personal, Plan: Free ($0, not Pro), then Create organization, which leads to the New project screen.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
