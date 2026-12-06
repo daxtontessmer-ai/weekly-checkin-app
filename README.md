@@ -24,6 +24,7 @@ Optional:
 - `node scripts/seed-demo.js` loads 3 clearly-labeled **demo** check-ins plus simulated auto-tracked AI usage so the dashboard has data.
 - `node tools/usage-agent.js --simulate "Your Name" --team "Innovation"` sends one simulated day of auto-tracked AI usage.
 - `node tools/send-checkin.js templates/checkin-template.md` submits a check-in from a Markdown file (the "Mac → daily send to central repo" flow from the design notes). Schedule it with cron/launchd to run automatically.
+- **AI usage report upload:** in the weekly form, click "+ Upload your AI usage report (.md)", copy the prompt into whatever AI you used that week, save its reply as a `.md` file and upload it. Blank format: `templates/ai-usage-report-template.md`. The numbers feed the same chart and crutch/innovating badge as the automatic platform feed.
 - `PORT=4000 node server.js` to use a different port.
 
 ## Put it online for others (free)
@@ -100,6 +101,7 @@ Question 4/
 │   └── uploads/            ← pictures / video / audio attached to tool evaluations
 ├── tools/send-checkin.js   Send a Markdown check-in to the server (automation)
 ├── templates/checkin-template.md
+├── templates/ai-usage-report-template.md
 ├── scripts/seed-demo.js    Optional demo data
 ├── design-notes/          My notebook photos (the original plan)
 ├── AI_PROMPT_LOG.md        Prompts, AI tools, how AI improved design/code/debugging

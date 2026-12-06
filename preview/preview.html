@@ -238,7 +238,7 @@ td .clip { max-width: 260px; white-space: pre-wrap; }
 fieldset { border: 0; border-top: 1px solid var(--border); margin: 18px 0 0; padding: 16px 0 0; }
 legend { font-weight: 700; padding-right: 8px; }
 .form label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 12px; position: relative; }
-.form label input:not([type=file]), .form label textarea { display: block; width: 100%; margin-top: 4px; font-weight: 400; }
+.form label input:not([type=file]), .form label textarea, .form label select { display: block; width: 100%; margin-top: 4px; font-weight: 400; }
 .form label input[type=file] { display: block; margin-top: 4px; font-weight: 400; }
 .form .file-btn { display: inline-flex; margin: 0; }
 .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 14px; }
@@ -286,6 +286,22 @@ legend { font-weight: 700; padding-right: 8px; }
 .form:not(.tech-mode) #toolArea.collapsed { display: none; }
 .form.tech-mode .tool-toggle { display: none; }
 .form:not(.tech-mode) .tech-only { display: none; }
+
+/* AI usage report upload */
+.form:not(.tech-mode) #usageArea.collapsed { display: none; }
+.usage-steps { margin: 4px 0 12px; padding-left: 20px; font-size: 14px; }
+.usage-steps li { margin: 2px 0; }
+.prompt-box { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
+.prompt-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; background: var(--accent-soft); }
+.prompt-head span { display: flex; gap: 6px; }
+.prompt-box pre { margin: 0; padding: 12px; max-height: 220px; overflow: auto; white-space: pre-wrap; font-size: 12.5px; line-height: 1.45; }
+#usageFileName { margin-left: 8px; font-size: 13px; }
+#usagePreview { margin-top: 12px; }
+.usage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.usage-grid div { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+.usage-grid b { display: block; font-size: 18px; }
+.usage-grid small { color: var(--text-2); }
+.usage-bad { color: var(--danger); font-size: 14px; }
 
 .preview-bar{background:var(--accent-soft);color:var(--text);font-size:13px;padding:8px 28px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:70;padding:16px}
@@ -395,16 +411,21 @@ legend { font-weight: 700; padding-right: 8px; }
           <legend>About you</legend>
           <div class="grid3">
             <label>Your name <span class="req">*</span><input name="name" required autocomplete="name"></label>
-            <label>Team or department <span class="req">*</span><input name="team" required list="teamList"></label>
+            <label>Team or department <span class="req">*</span>
+              <select name="team" required>
+                <option value="">Choose a department…</option>
+                <option>Tech</option>
+                <option>Marketing</option>
+                <option>Analytics</option>
+              </select></label>
             <label>Week of <input type="date" name="weekOf"></label>
           </div>
-          <datalist id="teamList"></datalist>
         </fieldset>
 
         <fieldset class="checkin-only">
           <legend>Status update</legend>
-          <label>Summary of your week <span class="muted">(optional, up to 20 words)</span>
-            <input name="summary" maxlength="300" placeholder="e.g. Shipped the onboarding agent prototype and tested three new coding copilots.">
+          <label>Summary of your week <span class="req">*</span> <span class="muted">(1 to 20 words)</span>
+            <input name="summary" maxlength="300" required placeholder="e.g. Shipped the onboarding agent prototype and tested three new coding copilots.">
             <span class="counter" id="wordCount">0 words</span>
           </label>
           <label>Weekly accomplishments <span class="req">*</span><textarea name="accomplishments" rows="4" required></textarea></label>
@@ -415,7 +436,27 @@ legend { font-weight: 700; padding-right: 8px; }
           </div>
         </fieldset>
 
-        <p class="auto-note checkin-only">AI usage (minutes, tokens, questions, review time, autonomy) is tracked automatically by the company's AI platform. You don't enter it here.</p>
+        <fieldset class="checkin-only">
+          <legend>AI usage this week</legend>
+          <button type="button" class="pill tool-toggle" id="usageToggle" aria-expanded="false">+ Upload your AI usage report (.md) <span class="muted">(optional)</span></button>
+          <div id="usageArea" class="collapsed">
+            <ol class="usage-steps">
+              <li>Copy this prompt and paste it into the AI you used this week (ChatGPT, Claude, Gemini, Copilot…).</li>
+              <li>Save its reply as a <code>.md</code> file, for example <code>ai-usage-report.md</code>.</li>
+              <li>Upload the file here. The numbers show up below so you can check them before you submit.</li>
+            </ol>
+            <div class="prompt-box">
+              <div class="prompt-head"><strong>Prompt for your AI</strong>
+                <span><button type="button" class="btn small" id="copyPrompt">Copy prompt</button>
+                <button type="button" class="btn small" id="downloadTemplate">Download blank .md</button></span></div>
+              <pre id="usagePrompt"></pre>
+            </div>
+            <label class="btn file-btn">Choose .md file
+              <input type="file" id="usageFile" accept=".md,text/markdown,text/plain" hidden></label>
+            <span class="muted" id="usageFileName">No file chosen</span>
+            <div id="usagePreview" hidden></div>
+          </div>
+        </fieldset>
 
         <fieldset>
           <legend><span id="toolsLegend">New tools or technologies evaluated this week</span> <span class="req tech-only">*</span></legend>
@@ -526,7 +567,66 @@ function pattern(a) {
   return { key: 'developing', label: 'Developing', reasons: ['Balanced use; room to delegate more or review more.', ...facts] };
 }
 
-const usageApi = { USAGE_FIELDS, mondayOf, aggregate, pattern, personKey };
+
+// ---------- weekly AI usage report (.md) ----------
+// Until the company AI platform sends usage automatically, an employee can ask whatever AI they use
+// to write this report (REPORT_PROMPT) and upload the .md file with their weekly check-in.
+const REPORT_LABELS = {
+  aiTools: /^ai tools? used$/,
+  aiMinutes: /^ai (working )?minutes/,
+  humanMinutes: /^(human|human interaction|my) minutes/,
+  reviewMinutes: /^review(ing)? minutes/,
+  tokensInput: /^(input )?tokens/,
+  humanQuestions: /^(questions|prompts)/,
+  autonomyPct: /^(autonomy|done without)/,
+  weekOf: /^week( of)?$/,
+  employee: /^(employee|name)$/,
+};
+function parseReport(md) {
+  const out = { aiSummary: '' };
+  const lines = String(md || '').split(/\r?\n/);
+  let inSummary = false; const summary = [];
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (/^#{1,6}\s/.test(line)) { inSummary = /summary/i.test(line); continue; }
+    const m = line.replace(/^[-*]\s*/, '').replace(/\*\*/g, '').match(/^([^:]{2,60}):\s*(.*)$/);
+    if (m && !inSummary) {
+      const label = m[1].trim().toLowerCase().replace(/\s*\(.*\)\s*/g, ' ').trim();
+      for (const [k, re] of Object.entries(REPORT_LABELS)) {
+        if (!re.test(label)) continue;
+        if (k === 'aiTools' || k === 'weekOf' || k === 'employee') out[k] = m[2].trim();
+        else { const n = Number(m[2].replace(/[,%~≈]/g, '').match(/-?\d+(\.\d+)?/)?.[0]); if (Number.isFinite(n) && n >= 0) out[k] = n; }
+        break;
+      }
+    } else if (inSummary && line) summary.push(line.replace(/^[-*]\s*/, ''));
+  }
+  out.aiSummary = summary.join(' ').slice(0, 2000);
+  const found = USAGE_FIELDS.filter(f => out[f] != null);
+  out.valid = found.includes('aiMinutes') && found.length >= 3;
+  return out;
+}
+
+const REPORT_PROMPT = `Create my weekly AI usage report as a Markdown (.md) file I can upload to our team check-in app.
+
+Look back over everything I did with you (and any other AI tools I mention) during the past work week, Monday to Sunday. If you can't see my full history, ask me 3 or 4 short questions first (which tools I used, roughly how long, how many prompts), then estimate. Use whole numbers and be honest: these numbers show whether I use AI to innovate or lean on it as a crutch.
+
+Reply with ONLY the Markdown below, filled in, in one code block so I can save it as ai-usage-report.md:
+
+# AI Usage Report
+- Employee: [my name]
+- Week of: [Monday's date, YYYY-MM-DD]
+- AI tools used: [e.g. ChatGPT, Claude, Copilot]
+- AI minutes: [minutes the AI spent working on my tasks]
+- Human minutes: [minutes I spent typing, reading and steering the AI]
+- Review minutes: [minutes I spent checking, testing or editing the AI's output]
+- Tokens: [estimated input tokens I sent]
+- Questions: [number of prompts or questions I asked]
+- Autonomy %: [percent of the AI work finished without me guiding each step, 0-100]
+
+## Summary
+[2 or 3 sentences: what the AI helped me do this week, and how I checked its work]`;
+
+const usageApi = { USAGE_FIELDS, mondayOf, aggregate, pattern, personKey, parseReport, REPORT_PROMPT };
 if (typeof module !== 'undefined' && module.exports) module.exports = usageApi;
 else window.Usage = usageApi;
 
@@ -543,7 +643,7 @@ else window.Usage = usageApi;
   const monday = off => { const d = new Date(); d.setDate(d.getDate() - ((d.getDay() + 6) % 7) - off * 7);
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const SEED = (monday) => { const demo = [
-  { name: 'Demo – Alex Rivera', team: 'Development', weekOf: monday(0),
+  { name: 'Demo – Alex Rivera', team: 'Tech', weekOf: monday(0),
     summary: 'Built the check-in API with Cursor and cut code review time using Claude Code.',
     accomplishments: 'Finished the REST endpoints and storage layer.\nPaired with Claude Code on refactoring.',
     deliverables: ['Check-in API v1', 'Refactor PR'], goals: 'Add authentication and deploy to staging.', blockers: 'Waiting on IT for a staging server.',
@@ -575,7 +675,7 @@ else window.Usage = usageApi;
  return demo.map((c, i) => ({ ...c, id: 'demo-' + i, submittedAt: new Date(Date.now() - (i + 1) * 3600e3 - (c.weekOf === monday(0) ? 0 : 7 * 864e5)).toISOString(), tools: c.tools.map(t => ({ ...t, attachments: [] })) })); };            // demo check-ins
   const SEED_USAGE = (function(monday) {
   const people = [
-    { employee: 'Demo – Alex Rivera', team: 'Development', ai: 85, human: 30, review: 22, tokens: 7600, qs: 7, auto: 68, source: 'Claude Enterprise',
+    { employee: 'Demo – Alex Rivera', team: 'Tech', ai: 85, human: 30, review: 22, tokens: 7600, qs: 7, auto: 68, source: 'Claude Enterprise',
       summary: 'Delegated full features to the coding agent; reviewed every diff before merging.' },
     { employee: 'Demo – Jordan Lee', team: 'Marketing', ai: 50, human: 45, review: 3, tokens: 2400, qs: 9, auto: 40, source: 'ChatGPT Enterprise',
       summary: 'Generated campaign copy and images; most outputs were published with little editing.' },
@@ -624,6 +724,22 @@ else window.Usage = usageApi;
         }, () => { first[k] = true; done(); });
       }
     });
+    // Rescue entries an older version of this page saved only in this browser (before the shared
+    // database was turned on): copy any real, non-demo check-ins into the shared database once.
+    try {
+      const have = new Set(shared.checkins.map(c => c.id));
+      for (const key of [KEY, 'q4-preview-checkins-v1', 'q4-preview-checkins']) {
+        let local; try { local = JSON.parse(localStorage.getItem(key)); } catch { local = null; }
+        if (!Array.isArray(local)) continue;
+        for (const c of local) {
+          if (!c || !c.id || !c.name || /^demo\b/i.test(c.name) || have.has(c.id)) continue;
+          const doc = JSON.parse(JSON.stringify({ ...c, type: c.type || 'checkin', rescuedFromBrowser: true }));
+          if (JSON.stringify(doc).length > 200000) for (const t of doc.tools || []) t.attachments = [];
+          await db.collection('checkins').doc(c.id).set(doc);
+          shared.checkins = [...shared.checkins, doc]; have.add(c.id);
+        }
+      }
+    } catch (e) { console.warn('Could not copy browser-only entries to the shared database', e); }
   })();
   const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)));
@@ -645,12 +761,21 @@ else window.Usage = usageApi;
     };
     if (!c.name) errors.push('Your name is required.');
     if (!c.team) errors.push('Team or department is required.');
+    else if (!['Tech', 'Marketing', 'Analytics'].includes(c.team)) errors.push('Pick a department: Tech, Marketing, Analytics.');
     if (!techOnly) {
       if (!c.accomplishments) errors.push('Weekly accomplishments are required.');
       if (!c.goals) errors.push('Goals for the upcoming week are required.');
       if (!c.blockers) errors.push('Challenges / blockers are required (write "None" if there are none).');
       const words = c.summary.split(/\s+/).filter(Boolean).length;
+      if (words < 1) errors.push('Summary of your week is required (1 to 20 words).');
       if (words > 20) errors.push(`Keep the week summary to 20 words or fewer (it has ${words}).`);
+      const r = input.aiReport;
+      if (r && typeof r === 'object') {
+        if (num(r.aiMinutes) == null) errors.push('The AI usage report needs at least "AI minutes". Re-run the prompt and upload the new file.');
+        else c.aiReport = { fileName: str(r.fileName, 200), aiTools: str(r.aiTools, 300),
+          ...Object.fromEntries(window.Usage.USAGE_FIELDS.map(f => [f, num(r[f]) ?? 0])), autonomyPct: Math.min(100, num(r.autonomyPct) ?? 0),
+          aiSummary: str(r.aiSummary, 2000) };
+      }
     }
     for (const t of input.tools || []) {
       const name = str(t.name, 100); if (!name) continue;
@@ -664,6 +789,14 @@ else window.Usage = usageApi;
     if (techOnly && !c.tools.length) errors.push('Add at least one tool or technology you evaluated.');
     return { c, errors };
   }
+
+  // An uploaded AI usage report becomes one usage record, so it shows in the charts like platform data
+  const reportUsage = c => ({ id: uuid(), receivedAt: new Date().toISOString(), employee: c.name, team: c.team, day: c.weekOf,
+    weekOf: c.weekOf, source: 'Uploaded report' + (c.aiReport.aiTools ? ' (' + c.aiReport.aiTools + ')' : ''),
+    ...Object.fromEntries(window.Usage.USAGE_FIELDS.map(f => [f, c.aiReport[f]])), autonomyPct: c.aiReport.autonomyPct, aiSummary: c.aiReport.aiSummary });
+
+  // The artifact viewer can't download files, so the blank-template button is server-only (the prompt shows the template).
+  document.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('downloadTemplate'); if (b) b.remove(); });
 
   const realFetch = window.fetch.bind(window);
   window.fetch = async (url, opts = {}) => {
@@ -682,7 +815,7 @@ else window.Usage = usageApi;
     if (u.pathname === '/api/checkins' && method === 'POST') {
       const { c, errors } = build(JSON.parse(opts.body || '{}'));
       if (errors.length) return json(400, { errors });
-      all.push(c); save(); return json(201, c);
+      all.push(c); if (c.aiReport) loadUsage().push(reportUsage(c)); save(); return json(201, c);
     }
     const m = u.pathname.match(/^\/api\/checkins\/(.+)$/);
     if (m && method === 'DELETE') { const i = all.findIndex(c => c.id === m[1]); if (i > -1) all.splice(i, 1); save(); return json(200, { ok: true }); }
@@ -703,6 +836,7 @@ else window.Usage = usageApi;
         if (JSON.stringify(c).length > 200000) return json(413, { errors: ['Attachments are too large for the online preview (about 150 KB total). Remove them, or use the full app for big pictures, video or audio.'] });
         await db.collection('checkins').doc(c.id).set(JSON.parse(JSON.stringify(c)));
         shared.checkins = [...shared.checkins.filter(x => x.id !== c.id), c];
+        if (c.aiReport) { const u = reportUsage(c); await db.collection('usage').doc(u.id).set(JSON.parse(JSON.stringify(u))); }
         return json(201, c);
       }
       const m = u.pathname.match(/^\/api\/checkins\/(.+)$/);
@@ -980,7 +1114,6 @@ function renderAll() {
   fillSelect($('#weekFilter'), weeks().map(w => [w, weekLabel(w)]), 'All weeks');
   fillSelect($('#techWeekFilter'), weeks().map(w => [w, weekLabel(w)]), 'All weeks');
   fillSelect($('#teamFilter'), teams().map(t => [t, t]), 'All teams');
-  $('#teamList').replaceChildren(...teams().map(t => h('option', { value: t })));
   renderUpdates();
   renderTech();
 }
@@ -1282,6 +1415,48 @@ function setToolsOpen(open) {
   $('#toolToggle').firstChild.textContent = open ? '− Hide new tech evaluation ' : '+ New tech evaluated this week? ';
 }
 $('#toolToggle').addEventListener('click', () => setToolsOpen($('#toolArea').classList.contains('collapsed')));
+// AI usage report: a pill that opens an upload for the .md report the employee's own AI writes (prompt provided)
+function setUsageOpen(open) {
+  $('#usageArea').classList.toggle('collapsed', !open);
+  $('#usageToggle').setAttribute('aria-expanded', String(open));
+  $('#usageToggle').firstChild.textContent = open ? '− Hide AI usage report ' : '+ Upload your AI usage report (.md) ';
+}
+$('#usageToggle').addEventListener('click', () => setUsageOpen($('#usageArea').classList.contains('collapsed')));
+$('#usagePrompt').textContent = window.Usage.REPORT_PROMPT;
+$('#copyPrompt').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(window.Usage.REPORT_PROMPT); toast('Prompt copied. Paste it into your AI.'); }
+  catch { const r = document.createRange(); r.selectNodeContents($('#usagePrompt')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('Press Ctrl/Cmd + C to copy the selected prompt.'); }
+});
+$('#downloadTemplate').addEventListener('click', () => {
+  const md = window.Usage.REPORT_PROMPT.split('ai-usage-report.md:')[1].trim() + '\n';
+  const a = h('a', { href: URL.createObjectURL(new Blob([md], { type: 'text/markdown' })), download: 'ai-usage-report.md' });
+  document.body.append(a); a.click(); a.remove();
+});
+const USAGE_LABELS = { aiMinutes: 'AI minutes', humanMinutes: 'Human minutes', reviewMinutes: 'Review minutes',
+  tokensInput: 'Input tokens', humanQuestions: 'Questions', autonomyPct: 'Autonomy %' };
+function clearUsageReport() {
+  state.aiReport = null; $('#usageFile').value = '';
+  $('#usageFileName').textContent = 'No file chosen'; $('#usagePreview').hidden = true;
+}
+$('#usageFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return clearUsageReport();
+  const r = window.Usage.parseReport(await f.text());
+  $('#usageFileName').textContent = f.name;
+  const box = $('#usagePreview'); box.hidden = false;
+  if (!r.valid) {
+    state.aiReport = null;
+    box.replaceChildren(h('p', { class: 'usage-bad' }, `Couldn't find the usage numbers in ${f.name}. Make sure your AI used the exact format from the prompt (lines like "- AI minutes: 120"), then upload again.`));
+    return;
+  }
+  state.aiReport = { ...r, fileName: f.name };
+  box.replaceChildren(
+    h('div', { class: 'usage-grid' }, ...Object.entries(USAGE_LABELS).map(([k, label]) =>
+      h('div', {}, h('b', {}, r[k] != null ? Number(r[k]).toLocaleString() : '–'), h('small', {}, label)))),
+    r.aiTools ? h('p', { class: 'muted' }, 'Tools: ' + r.aiTools) : null,
+    r.aiSummary ? h('p', { class: 'muted' }, r.aiSummary) : null,
+    h('button', { type: 'button', class: 'link', onclick: clearUsageReport }, 'Remove file'));
+});
+
 const RATING_TEXT = ['Not rated', '1 · Not useful', '2 · Limited', '3 · Useful', '4 · Very useful', '5 · Game changer'];
 
 function addToolRow(data = {}) {
@@ -1316,7 +1491,6 @@ $('#addTool').addEventListener('click', () => addToolRow());
 function updateWordCount() {
   const n = form.summary.value.trim().split(/\s+/).filter(Boolean).length;
   const el = $('#wordCount');
-  el.textContent = `${n} word${n === 1 ? '' : 's'}`;
   el.textContent = `${n}/20 words`;
   el.classList.toggle('bad', n > 20);
 }
@@ -1329,6 +1503,7 @@ function resetForm() {
   form.weekOf.value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   $('#toolRows').replaceChildren(); addToolRow();
   setToolsOpen(state.formMode === 'tech');
+  setUsageOpen(false); clearUsageReport();
   $('#formErrors').hidden = true; updateWordCount();
 }
 $('#cancelForm').addEventListener('click', () => setView(state.formMode === 'tech' ? 'tech' : 'updates'));
@@ -1349,6 +1524,11 @@ form.addEventListener('submit', async e => {
     tools.push({ name: get('name'), link: get('link'), description: get('description'), use: get('use'),
       difficulties: get('difficulties'), othersUse: get('othersUse'), rating: Number(row.dataset.rating), _files: files });
   }
+  if (state.formMode !== 'tech') {
+    const words = form.summary.value.trim().split(/\s+/).filter(Boolean).length;
+    if (words < 1) errs.push('Summary of your week is required (1 to 20 words).');
+    if (words > 20) errs.push(`Keep the week summary to 20 words or fewer (it has ${words}).`);
+  }
   if (errs.length) return showErrors(errs);
   btn.disabled = true; btn.textContent = 'Saving…';
   try {
@@ -1360,7 +1540,7 @@ form.addEventListener('submit', async e => {
     const payload = tech ? { type: 'tech', name: form.name.value, team: form.team.value, weekOf: form.weekOf.value, tools } : {
       name: form.name.value, team: form.team.value, weekOf: form.weekOf.value, summary: form.summary.value,
       accomplishments: form.accomplishments.value, deliverables: form.deliverables.value, goals: form.goals.value,
-      blockers: form.blockers.value, tools,
+      blockers: form.blockers.value, tools, ...(state.aiReport ? { aiReport: state.aiReport } : {}),
     };
     const res = await fetch('/api/checkins', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     const body = await res.json().catch(() => ({ errors: ['Unexpected server response'] }));

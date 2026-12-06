@@ -75,6 +75,8 @@ async function saveAttachment(checkinId, toolIdx, att) {
   return { name, type, size: buf.length, url };
 }
 
+const DEPARTMENTS = ['Tech', 'Marketing', 'Analytics']; // the form's dropdown
+
 function validateAndBuild(input) {
   const errors = [];
   const techOnly = input.type === 'tech'; // quick "new tech" submission: name, team, week + tools only
@@ -95,12 +97,22 @@ function validateAndBuild(input) {
   };
   if (!c.name) errors.push('Your name is required.');
   if (!c.team) errors.push('Team or department is required.');
+  else if (!DEPARTMENTS.includes(c.team)) errors.push(`Pick a department: ${DEPARTMENTS.join(', ')}.`);
   if (!techOnly) {
     if (!c.accomplishments) errors.push('Weekly accomplishments are required.');
     if (!c.goals) errors.push('Goals for the upcoming week are required.');
     if (!c.blockers) errors.push('Challenges / blockers are required (write "None" if there are none).');
     const words = c.summary.split(/\s+/).filter(Boolean).length;
+    if (words < 1) errors.push('Summary of your week is required (1 to 20 words).');
     if (words > 20) errors.push(`Keep the week summary to 20 words or fewer (it has ${words}).`);
+    // Optional AI usage report (.md) the employee's own AI wrote for them; parsed in the browser and re-checked here
+    if (input.aiReport && typeof input.aiReport === 'object') {
+      const r = input.aiReport;
+      if (num(r.aiMinutes) == null) errors.push('The AI usage report needs at least "AI minutes". Re-run the prompt and upload the new file.');
+      else c.aiReport = { fileName: str(r.fileName, 200), aiTools: str(r.aiTools, 300),
+        ...Object.fromEntries(Usage.USAGE_FIELDS.map(f => [f, num(r[f]) ?? 0])), autonomyPct: Math.min(100, num(r.autonomyPct) ?? 0),
+        aiSummary: str(r.aiSummary, 2000) };
+    }
   }
 
   const tools = Array.isArray(input.tools) ? input.tools.slice(0, 20) : [];
@@ -210,6 +222,8 @@ const server = http.createServer(async (req, res) => {
       const mdName = `${c.weekOf}_${slug(c.name)}_${c.id.slice(0, 8)}.md`;
       c.markdownPath = `central-repo/${mdName}`;
       await store.add(c);
+      if (c.aiReport) await store.addUsage([buildUsage({ ...c.aiReport, employee: c.name, team: c.team, day: c.weekOf,
+        source: `Uploaded report${c.aiReport.aiTools ? ' (' + c.aiReport.aiTools + ')' : ''}` })]);
       await store.saveMarkdown(mdName, toMarkdown(c)).catch(e => console.error('Markdown copy failed:', e.message));
       console.log(`[${new Date().toLocaleTimeString()}] New check-in from ${c.name} (${c.team}), ${c.tools.length} tool(s)`);
       return send(res, 201, c);

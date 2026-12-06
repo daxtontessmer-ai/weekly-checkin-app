@@ -211,4 +211,23 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Attached the new repo and pushed the code: https://github.com/daxtontessmer-ai/weekly-checkin-app (public, branch `main`). Then gave the Supabase and Render steps.
 
+### Prompt 17 (Question 4 thread)
+> the drop down for tea or department in the form does not actually have a drop down. make a drop down with 3 different departmsnts in cluding tech. make summary fo the week require at least 1 word. 
+>
+> create another pill that you can click on instead of the box that talks about the ai usage, let's have the pill be clickable and have an upload of an md file there. available. also have a prompt that will get whwatever ai they use to spit ou the correct md file to be uploaded and provide the weekly update on minutes, tokens, questions etc.
+
+**Claude's response:**
+- **Department dropdown:** "Team or department" is now a real dropdown with **Tech, Marketing, Analytics** (the server and the preview reject anything else). The demo "Development" person and Daxton's "tech" entry were moved to "Tech".
+- **Summary:** now required, 1 to 20 words, checked in the browser and on the server.
+- **AI usage pill:** the old "AI usage is tracked automatically" box was replaced by a clickable pill, **"+ Upload your AI usage report (.md)"**. It opens 3 steps, a **copyable prompt** for any AI (ChatGPT, Claude, Gemini, Copilot), a file picker for the `.md`, and a preview of the parsed numbers (AI minutes, human minutes, review minutes, tokens, questions, autonomy %) to check before submitting. A blank template is in `templates/ai-usage-report-template.md`.
+- **How the data is used:** the uploaded report is saved with the check-in and also added as a usage record (source "Uploaded report (tool names)"), so it feeds the same AI-vs-human chart, the Innovating / Possible crutch badge and the CSV exports as the automatic platform data.
+- Shared parser and prompt live in `lib/usage.js` (`parseReport`, `REPORT_PROMPT`) so the server, the page and the preview all read the file the same way. It accepts small format slips (bold labels, "12,000", "55%").
+
+**Tested:** Playwright test of the preview with a mocked shared database (dropdown options, empty-summary error, upload → 6 numbers shown → saved check-in + usage record) and a server test with curl (bad team / empty summary rejected, report saved and included in the CSV).
+
+### Prompt 18 (Question 4 thread)
+> I'm not so sure all the data is stored in a persistant source. i submitted 2 entires, one yesterday and one today but only today's is there.
+
+**Claude's response:** Checked the preview's shared database directly: it held only today's entry, and the Mac's `data/checkins.json` was empty, so yesterday's entry never reached shared storage. It was most likely submitted while the preview still saved to **this browser only** (localStorage), before the shared database was turned on, or in a browser where that older version was cached. Fix: when the preview opens, it now copies any real (non-demo) check-ins it finds in the browser's old local storage into the shared database once, so if yesterday's entry is still in that browser it will reappear for everyone. Everything submitted since the shared database went live is stored on Claude's servers, and the hosted Render + Supabase version stores everything in a real Postgres database.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->

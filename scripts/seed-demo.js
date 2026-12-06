@@ -10,7 +10,7 @@ const monday = offsetWeeks => {
 };
 // BEGIN DEMO DATA (also used by scripts/build-preview.js)
 const demo = [
-  { name: 'Demo – Alex Rivera', team: 'Development', weekOf: monday(0),
+  { name: 'Demo – Alex Rivera', team: 'Tech', weekOf: monday(0),
     summary: 'Built the check-in API with Cursor and cut code review time using Claude Code.',
     accomplishments: 'Finished the REST endpoints and storage layer.\nPaired with Claude Code on refactoring.',
     deliverables: ['Check-in API v1', 'Refactor PR'], goals: 'Add authentication and deploy to staging.', blockers: 'Waiting on IT for a staging server.',
@@ -43,7 +43,7 @@ const demo = [
 // Profiles are chosen to show the three usage patterns on the dashboard.
 function demoUsage(monday) {
   const people = [
-    { employee: 'Demo – Alex Rivera', team: 'Development', ai: 85, human: 30, review: 22, tokens: 7600, qs: 7, auto: 68, source: 'Claude Enterprise',
+    { employee: 'Demo – Alex Rivera', team: 'Tech', ai: 85, human: 30, review: 22, tokens: 7600, qs: 7, auto: 68, source: 'Claude Enterprise',
       summary: 'Delegated full features to the coding agent; reviewed every diff before merging.' },
     { employee: 'Demo – Jordan Lee', team: 'Marketing', ai: 50, human: 45, review: 3, tokens: 2400, qs: 9, auto: 40, source: 'ChatGPT Enterprise',
       summary: 'Generated campaign copy and images; most outputs were published with little editing.' },

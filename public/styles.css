@@ -231,7 +231,7 @@ td .clip { max-width: 260px; white-space: pre-wrap; }
 fieldset { border: 0; border-top: 1px solid var(--border); margin: 18px 0 0; padding: 16px 0 0; }
 legend { font-weight: 700; padding-right: 8px; }
 .form label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 12px; position: relative; }
-.form label input:not([type=file]), .form label textarea { display: block; width: 100%; margin-top: 4px; font-weight: 400; }
+.form label input:not([type=file]), .form label textarea, .form label select { display: block; width: 100%; margin-top: 4px; font-weight: 400; }
 .form label input[type=file] { display: block; margin-top: 4px; font-weight: 400; }
 .form .file-btn { display: inline-flex; margin: 0; }
 .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 14px; }
@@ -279,3 +279,19 @@ legend { font-weight: 700; padding-right: 8px; }
 .form:not(.tech-mode) #toolArea.collapsed { display: none; }
 .form.tech-mode .tool-toggle { display: none; }
 .form:not(.tech-mode) .tech-only { display: none; }
+
+/* AI usage report upload */
+.form:not(.tech-mode) #usageArea.collapsed { display: none; }
+.usage-steps { margin: 4px 0 12px; padding-left: 20px; font-size: 14px; }
+.usage-steps li { margin: 2px 0; }
+.prompt-box { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; overflow: hidden; }
+.prompt-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 8px 12px; background: var(--accent-soft); }
+.prompt-head span { display: flex; gap: 6px; }
+.prompt-box pre { margin: 0; padding: 12px; max-height: 220px; overflow: auto; white-space: pre-wrap; font-size: 12.5px; line-height: 1.45; }
+#usageFileName { margin-left: 8px; font-size: 13px; }
+#usagePreview { margin-top: 12px; }
+.usage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
+.usage-grid div { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; }
+.usage-grid b { display: block; font-size: 18px; }
+.usage-grid small { color: var(--text-2); }
+.usage-bad { color: var(--danger); font-size: 14px; }

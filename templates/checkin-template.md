@@ -1,6 +1,6 @@
 # Weekly Check-In: Your Name
 
-- **Team / Department:** Your team
+- **Team / Department:** Tech (or Marketing, Analytics)
 - **Week of:** 2026-12-07
 
 ## Summary of the Week

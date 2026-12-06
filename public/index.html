@@ -107,16 +107,21 @@
           <legend>About you</legend>
           <div class="grid3">
             <label>Your name <span class="req">*</span><input name="name" required autocomplete="name"></label>
-            <label>Team or department <span class="req">*</span><input name="team" required list="teamList"></label>
+            <label>Team or department <span class="req">*</span>
+              <select name="team" required>
+                <option value="">Choose a department…</option>
+                <option>Tech</option>
+                <option>Marketing</option>
+                <option>Analytics</option>
+              </select></label>
             <label>Week of <input type="date" name="weekOf"></label>
           </div>
-          <datalist id="teamList"></datalist>
         </fieldset>
 
         <fieldset class="checkin-only">
           <legend>Status update</legend>
-          <label>Summary of your week <span class="muted">(optional, up to 20 words)</span>
-            <input name="summary" maxlength="300" placeholder="e.g. Shipped the onboarding agent prototype and tested three new coding copilots.">
+          <label>Summary of your week <span class="req">*</span> <span class="muted">(1 to 20 words)</span>
+            <input name="summary" maxlength="300" required placeholder="e.g. Shipped the onboarding agent prototype and tested three new coding copilots.">
             <span class="counter" id="wordCount">0 words</span>
           </label>
           <label>Weekly accomplishments <span class="req">*</span><textarea name="accomplishments" rows="4" required></textarea></label>
@@ -127,7 +132,27 @@
           </div>
         </fieldset>
 
-        <p class="auto-note checkin-only">AI usage (minutes, tokens, questions, review time, autonomy) is tracked automatically by the company's AI platform. You don't enter it here.</p>
+        <fieldset class="checkin-only">
+          <legend>AI usage this week</legend>
+          <button type="button" class="pill tool-toggle" id="usageToggle" aria-expanded="false">+ Upload your AI usage report (.md) <span class="muted">(optional)</span></button>
+          <div id="usageArea" class="collapsed">
+            <ol class="usage-steps">
+              <li>Copy this prompt and paste it into the AI you used this week (ChatGPT, Claude, Gemini, Copilot…).</li>
+              <li>Save its reply as a <code>.md</code> file, for example <code>ai-usage-report.md</code>.</li>
+              <li>Upload the file here. The numbers show up below so you can check them before you submit.</li>
+            </ol>
+            <div class="prompt-box">
+              <div class="prompt-head"><strong>Prompt for your AI</strong>
+                <span><button type="button" class="btn small" id="copyPrompt">Copy prompt</button>
+                <button type="button" class="btn small" id="downloadTemplate">Download blank .md</button></span></div>
+              <pre id="usagePrompt"></pre>
+            </div>
+            <label class="btn file-btn">Choose .md file
+              <input type="file" id="usageFile" accept=".md,text/markdown,text/plain" hidden></label>
+            <span class="muted" id="usageFileName">No file chosen</span>
+            <div id="usagePreview" hidden></div>
+          </div>
+        </fieldset>
 
         <fieldset>
           <legend><span id="toolsLegend">New tools or technologies evaluated this week</span> <span class="req tech-only">*</span></legend>

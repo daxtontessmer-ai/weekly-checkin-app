@@ -35,6 +35,22 @@
         }, () => { first[k] = true; done(); });
       }
     });
+    // Rescue entries an older version of this page saved only in this browser (before the shared
+    // database was turned on): copy any real, non-demo check-ins into the shared database once.
+    try {
+      const have = new Set(shared.checkins.map(c => c.id));
+      for (const key of [KEY, 'q4-preview-checkins-v1', 'q4-preview-checkins']) {
+        let local; try { local = JSON.parse(localStorage.getItem(key)); } catch { local = null; }
+        if (!Array.isArray(local)) continue;
+        for (const c of local) {
+          if (!c || !c.id || !c.name || /^demo\b/i.test(c.name) || have.has(c.id)) continue;
+          const doc = JSON.parse(JSON.stringify({ ...c, type: c.type || 'checkin', rescuedFromBrowser: true }));
+          if (JSON.stringify(doc).length > 200000) for (const t of doc.tools || []) t.attachments = [];
+          await db.collection('checkins').doc(c.id).set(doc);
+          shared.checkins = [...shared.checkins, doc]; have.add(c.id);
+        }
+      }
+    } catch (e) { console.warn('Could not copy browser-only entries to the shared database', e); }
   })();
   const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
   const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => (Math.random() * 16 | 0).toString(16)));
@@ -56,12 +72,21 @@
     };
     if (!c.name) errors.push('Your name is required.');
     if (!c.team) errors.push('Team or department is required.');
+    else if (!['Tech', 'Marketing', 'Analytics'].includes(c.team)) errors.push('Pick a department: Tech, Marketing, Analytics.');
     if (!techOnly) {
       if (!c.accomplishments) errors.push('Weekly accomplishments are required.');
       if (!c.goals) errors.push('Goals for the upcoming week are required.');
       if (!c.blockers) errors.push('Challenges / blockers are required (write "None" if there are none).');
       const words = c.summary.split(/\s+/).filter(Boolean).length;
+      if (words < 1) errors.push('Summary of your week is required (1 to 20 words).');
       if (words > 20) errors.push(`Keep the week summary to 20 words or fewer (it has ${words}).`);
+      const r = input.aiReport;
+      if (r && typeof r === 'object') {
+        if (num(r.aiMinutes) == null) errors.push('The AI usage report needs at least "AI minutes". Re-run the prompt and upload the new file.');
+        else c.aiReport = { fileName: str(r.fileName, 200), aiTools: str(r.aiTools, 300),
+          ...Object.fromEntries(window.Usage.USAGE_FIELDS.map(f => [f, num(r[f]) ?? 0])), autonomyPct: Math.min(100, num(r.autonomyPct) ?? 0),
+          aiSummary: str(r.aiSummary, 2000) };
+      }
     }
     for (const t of input.tools || []) {
       const name = str(t.name, 100); if (!name) continue;
@@ -75,6 +100,14 @@
     if (techOnly && !c.tools.length) errors.push('Add at least one tool or technology you evaluated.');
     return { c, errors };
   }
+
+  // An uploaded AI usage report becomes one usage record, so it shows in the charts like platform data
+  const reportUsage = c => ({ id: uuid(), receivedAt: new Date().toISOString(), employee: c.name, team: c.team, day: c.weekOf,
+    weekOf: c.weekOf, source: 'Uploaded report' + (c.aiReport.aiTools ? ' (' + c.aiReport.aiTools + ')' : ''),
+    ...Object.fromEntries(window.Usage.USAGE_FIELDS.map(f => [f, c.aiReport[f]])), autonomyPct: c.aiReport.autonomyPct, aiSummary: c.aiReport.aiSummary });
+
+  // The artifact viewer can't download files, so the blank-template button is server-only (the prompt shows the template).
+  document.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('downloadTemplate'); if (b) b.remove(); });
 
   const realFetch = window.fetch.bind(window);
   window.fetch = async (url, opts = {}) => {
@@ -93,7 +126,7 @@
     if (u.pathname === '/api/checkins' && method === 'POST') {
       const { c, errors } = build(JSON.parse(opts.body || '{}'));
       if (errors.length) return json(400, { errors });
-      all.push(c); save(); return json(201, c);
+      all.push(c); if (c.aiReport) loadUsage().push(reportUsage(c)); save(); return json(201, c);
     }
     const m = u.pathname.match(/^\/api\/checkins\/(.+)$/);
     if (m && method === 'DELETE') { const i = all.findIndex(c => c.id === m[1]); if (i > -1) all.splice(i, 1); save(); return json(200, { ok: true }); }
@@ -114,6 +147,7 @@
         if (JSON.stringify(c).length > 200000) return json(413, { errors: ['Attachments are too large for the online preview (about 150 KB total). Remove them, or use the full app for big pictures, video or audio.'] });
         await db.collection('checkins').doc(c.id).set(JSON.parse(JSON.stringify(c)));
         shared.checkins = [...shared.checkins.filter(x => x.id !== c.id), c];
+        if (c.aiReport) { const u = reportUsage(c); await db.collection('usage').doc(u.id).set(JSON.parse(JSON.stringify(u))); }
         return json(201, c);
       }
       const m = u.pathname.match(/^\/api\/checkins\/(.+)$/);

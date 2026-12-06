@@ -115,7 +115,6 @@ function renderAll() {
   fillSelect($('#weekFilter'), weeks().map(w => [w, weekLabel(w)]), 'All weeks');
   fillSelect($('#techWeekFilter'), weeks().map(w => [w, weekLabel(w)]), 'All weeks');
   fillSelect($('#teamFilter'), teams().map(t => [t, t]), 'All teams');
-  $('#teamList').replaceChildren(...teams().map(t => h('option', { value: t })));
   renderUpdates();
   renderTech();
 }
@@ -417,6 +416,48 @@ function setToolsOpen(open) {
   $('#toolToggle').firstChild.textContent = open ? '− Hide new tech evaluation ' : '+ New tech evaluated this week? ';
 }
 $('#toolToggle').addEventListener('click', () => setToolsOpen($('#toolArea').classList.contains('collapsed')));
+// AI usage report: a pill that opens an upload for the .md report the employee's own AI writes (prompt provided)
+function setUsageOpen(open) {
+  $('#usageArea').classList.toggle('collapsed', !open);
+  $('#usageToggle').setAttribute('aria-expanded', String(open));
+  $('#usageToggle').firstChild.textContent = open ? '− Hide AI usage report ' : '+ Upload your AI usage report (.md) ';
+}
+$('#usageToggle').addEventListener('click', () => setUsageOpen($('#usageArea').classList.contains('collapsed')));
+$('#usagePrompt').textContent = window.Usage.REPORT_PROMPT;
+$('#copyPrompt').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(window.Usage.REPORT_PROMPT); toast('Prompt copied. Paste it into your AI.'); }
+  catch { const r = document.createRange(); r.selectNodeContents($('#usagePrompt')); getSelection().removeAllRanges(); getSelection().addRange(r); toast('Press Ctrl/Cmd + C to copy the selected prompt.'); }
+});
+$('#downloadTemplate').addEventListener('click', () => {
+  const md = window.Usage.REPORT_PROMPT.split('ai-usage-report.md:')[1].trim() + '\n';
+  const a = h('a', { href: URL.createObjectURL(new Blob([md], { type: 'text/markdown' })), download: 'ai-usage-report.md' });
+  document.body.append(a); a.click(); a.remove();
+});
+const USAGE_LABELS = { aiMinutes: 'AI minutes', humanMinutes: 'Human minutes', reviewMinutes: 'Review minutes',
+  tokensInput: 'Input tokens', humanQuestions: 'Questions', autonomyPct: 'Autonomy %' };
+function clearUsageReport() {
+  state.aiReport = null; $('#usageFile').value = '';
+  $('#usageFileName').textContent = 'No file chosen'; $('#usagePreview').hidden = true;
+}
+$('#usageFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return clearUsageReport();
+  const r = window.Usage.parseReport(await f.text());
+  $('#usageFileName').textContent = f.name;
+  const box = $('#usagePreview'); box.hidden = false;
+  if (!r.valid) {
+    state.aiReport = null;
+    box.replaceChildren(h('p', { class: 'usage-bad' }, `Couldn't find the usage numbers in ${f.name}. Make sure your AI used the exact format from the prompt (lines like "- AI minutes: 120"), then upload again.`));
+    return;
+  }
+  state.aiReport = { ...r, fileName: f.name };
+  box.replaceChildren(
+    h('div', { class: 'usage-grid' }, ...Object.entries(USAGE_LABELS).map(([k, label]) =>
+      h('div', {}, h('b', {}, r[k] != null ? Number(r[k]).toLocaleString() : '–'), h('small', {}, label)))),
+    r.aiTools ? h('p', { class: 'muted' }, 'Tools: ' + r.aiTools) : null,
+    r.aiSummary ? h('p', { class: 'muted' }, r.aiSummary) : null,
+    h('button', { type: 'button', class: 'link', onclick: clearUsageReport }, 'Remove file'));
+});
+
 const RATING_TEXT = ['Not rated', '1 · Not useful', '2 · Limited', '3 · Useful', '4 · Very useful', '5 · Game changer'];
 
 function addToolRow(data = {}) {
@@ -451,7 +492,6 @@ $('#addTool').addEventListener('click', () => addToolRow());
 function updateWordCount() {
   const n = form.summary.value.trim().split(/\s+/).filter(Boolean).length;
   const el = $('#wordCount');
-  el.textContent = `${n} word${n === 1 ? '' : 's'}`;
   el.textContent = `${n}/20 words`;
   el.classList.toggle('bad', n > 20);
 }
@@ -464,6 +504,7 @@ function resetForm() {
   form.weekOf.value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   $('#toolRows').replaceChildren(); addToolRow();
   setToolsOpen(state.formMode === 'tech');
+  setUsageOpen(false); clearUsageReport();
   $('#formErrors').hidden = true; updateWordCount();
 }
 $('#cancelForm').addEventListener('click', () => setView(state.formMode === 'tech' ? 'tech' : 'updates'));
@@ -484,6 +525,11 @@ form.addEventListener('submit', async e => {
     tools.push({ name: get('name'), link: get('link'), description: get('description'), use: get('use'),
       difficulties: get('difficulties'), othersUse: get('othersUse'), rating: Number(row.dataset.rating), _files: files });
   }
+  if (state.formMode !== 'tech') {
+    const words = form.summary.value.trim().split(/\s+/).filter(Boolean).length;
+    if (words < 1) errs.push('Summary of your week is required (1 to 20 words).');
+    if (words > 20) errs.push(`Keep the week summary to 20 words or fewer (it has ${words}).`);
+  }
   if (errs.length) return showErrors(errs);
   btn.disabled = true; btn.textContent = 'Saving…';
   try {
@@ -495,7 +541,7 @@ form.addEventListener('submit', async e => {
     const payload = tech ? { type: 'tech', name: form.name.value, team: form.team.value, weekOf: form.weekOf.value, tools } : {
       name: form.name.value, team: form.team.value, weekOf: form.weekOf.value, summary: form.summary.value,
       accomplishments: form.accomplishments.value, deliverables: form.deliverables.value, goals: form.goals.value,
-      blockers: form.blockers.value, tools,
+      blockers: form.blockers.value, tools, ...(state.aiReport ? { aiReport: state.aiReport } : {}),
     };
     const res = await fetch('/api/checkins', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
     const body = await res.json().catch(() => ({ errors: ['Unexpected server response'] }));
