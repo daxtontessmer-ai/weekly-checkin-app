@@ -289,4 +289,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Once the project finishes provisioning: SQL Editor → New query → paste the schema SQL (pasted right in the chat) → Run → expect "Success. No rows returned." Added a `grant all … to service_role` line to `supabase/schema.sql` so the server's secret key can use the tables even if auto-expose was turned off. Then copy the Project URL and Secret key privately.
 
+### Prompt 30 (Question 4 thread)
+> it says failed to run
+
+**Claude's response:** Asked for the exact red error text or a screenshot. Likely causes: the project was still provisioning (wait, then run again), or extra characters (` ``` ` / "sql") were copied with the query. Fallback: run it without the last `insert into storage.buckets…` lines and create the public `checkin-files` bucket by hand in Storage.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
