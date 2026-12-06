@@ -230,4 +230,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Checked the preview's shared database directly: it held only today's entry, and the Mac's `data/checkins.json` was empty, so yesterday's entry never reached shared storage. It was most likely submitted while the preview still saved to **this browser only** (localStorage), before the shared database was turned on, or in a browser where that older version was cached. Fix: when the preview opens, it now copies any real (non-demo) check-ins it finds in the browser's old local storage into the shared database once, so if yesterday's entry is still in that browser it will reappear for everyone. Everything submitted since the shared database went live is stored on Claude's servers, and the hosted Render + Supabase version stores everything in a real Postgres database.
 
+### Prompt 19 (Question 4 thread)
+> also the dates all show november 30. i entered one todya at dec 6
+
+**Claude's response:** The app was rounding every entry's date down to the Monday of its week (Dec 6, 2026 is a Sunday, so it became Nov 30) and only showing that Monday. Changed it so the form's field is now **Date** (defaults to today), the exact date is saved and shown on each person's pill, in the table (new "Date" column next to "Week of"), on tech evaluations and in all CSV exports. The Monday "week of" is still kept behind the scenes so the week filter and weekly AI-usage totals group correctly. Older entries without a saved date show the day they were submitted. Daxton's Dec 6 entry in the shared preview database was given its date.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->

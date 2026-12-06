@@ -59,12 +59,13 @@
 
   function build(input) {
     const errors = [];
-    const wk = str(input.weekOf, 10) || monday(0);
-    const d = new Date(wk + 'T12:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+    let day = str(input.date || input.weekOf, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || isNaN(new Date(day + 'T12:00:00'))) { const n = new Date(); day = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; }
+    const d = new Date(day + 'T12:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
     const techOnly = input.type === 'tech';
     const c = {
       type: techOnly ? 'tech' : 'checkin',
-      id: uuid(), submittedAt: new Date().toISOString(), name: str(input.name, 100), team: str(input.team, 100),
+      id: uuid(), submittedAt: new Date().toISOString(), date: day, name: str(input.name, 100), team: str(input.team, 100),
       weekOf: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`,
       summary: str(input.summary, 300), accomplishments: str(input.accomplishments),
       deliverables: String(input.deliverables || '').split('\n').map(x => x.trim()).filter(Boolean),
@@ -102,7 +103,7 @@
   }
 
   // An uploaded AI usage report becomes one usage record, so it shows in the charts like platform data
-  const reportUsage = c => ({ id: uuid(), receivedAt: new Date().toISOString(), employee: c.name, team: c.team, day: c.weekOf,
+  const reportUsage = c => ({ id: uuid(), receivedAt: new Date().toISOString(), employee: c.name, team: c.team, day: c.date,
     weekOf: c.weekOf, source: 'Uploaded report' + (c.aiReport.aiTools ? ' (' + c.aiReport.aiTools + ')' : ''),
     ...Object.fromEntries(window.Usage.USAGE_FIELDS.map(f => [f, c.aiReport[f]])), autonomyPct: c.aiReport.autonomyPct, aiSummary: c.aiReport.aiSummary });
 
@@ -169,11 +170,11 @@
     if (fmt === 'usage') return csv([['Day', 'Week Of', 'Employee', 'Team/Department', 'Source', 'AI Minutes Working', 'Human Interaction Minutes', 'Minutes Reviewing AI Output', 'Tokens Input', 'Questions to AI', 'Done Without Human in Loop (%)', 'AI Summary'],
       ...[...usage].sort((a, b) => a.day.localeCompare(b.day)).map(e => [e.day, e.weekOf, e.employee, e.team, e.source, e.aiMinutes, e.humanMinutes, e.reviewMinutes, e.tokensInput, e.humanQuestions, e.autonomyPct, e.aiSummary])]);
     if (fmt === 'json') return JSON.stringify({ usage, checkins: all.map(c => ({ ...c, tools: c.tools.map(t => ({ ...t, attachments: t.attachments.map(a => a.name) })) })) }, null, 2);
-    if (fmt === 'tools') return csv([['Week Of', 'Tool/Technology', 'Rating (1-5)', 'Link', 'Short Description', 'How It Was Used', 'Difficulties', 'How Others Could Use It', 'Evaluated By', 'Team/Department'],
-      ...all.flatMap(c => c.tools.map(t => [c.weekOf, t.name, t.rating, t.link, t.description, t.use, t.difficulties, t.othersUse, c.name, c.team]))]);
-    return csv([['Submitted At', 'Week Of', 'Name', 'Team/Department', 'Summary of Week', 'Weekly Accomplishments', 'Deliverables', 'Goals for Upcoming Week', 'Challenges/Blockers',
+    if (fmt === 'tools') return csv([['Date', 'Week Of', 'Tool/Technology', 'Rating (1-5)', 'Link', 'Short Description', 'How It Was Used', 'Difficulties', 'How Others Could Use It', 'Evaluated By', 'Team/Department'],
+      ...all.flatMap(c => c.tools.map(t => [c.date || '', c.weekOf, t.name, t.rating, t.link, t.description, t.use, t.difficulties, t.othersUse, c.name, c.team]))]);
+    return csv([['Submitted At', 'Date', 'Week Of', 'Name', 'Team/Department', 'Summary of Week', 'Weekly Accomplishments', 'Deliverables', 'Goals for Upcoming Week', 'Challenges/Blockers',
       '[Auto] AI Minutes Working', '[Auto] Human Interaction Minutes', '[Auto] Minutes Reviewing AI Output', '[Auto] Tokens Input', '[Auto] Questions to AI', '[Auto] Done Without Human in Loop (%)', '[Auto] Usage Pattern', 'Tools Evaluated'],
-      ...all.filter(c => c.type !== 'tech').map(c => { const x = window.Usage.aggregate(usage, { week: c.weekOf }).get(window.Usage.personKey(c.name)) || {}; return [c.submittedAt, c.weekOf, c.name, c.team, c.summary, c.accomplishments, c.deliverables.join('; '), c.goals, c.blockers,
+      ...all.filter(c => c.type !== 'tech').map(c => { const x = window.Usage.aggregate(usage, { week: c.weekOf }).get(window.Usage.personKey(c.name)) || {}; return [c.submittedAt, c.date || '', c.weekOf, c.name, c.team, c.summary, c.accomplishments, c.deliverables.join('; '), c.goals, c.blockers,
         x.aiMinutes, x.humanMinutes, x.reviewMinutes, x.tokensInput, x.humanQuestions, x.autonomyPct, x.pattern?.label, c.tools.map(t => `${t.name} - ${t.rating}/5`).join('; ')]; })]);
   }
   document.addEventListener('click', e => {

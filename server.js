@@ -75,6 +75,7 @@ async function saveAttachment(checkinId, toolIdx, att) {
   return { name, type, size: buf.length, url };
 }
 
+const validDay = d => (/^\d{4}-\d{2}-\d{2}$/.test(d) && !isNaN(new Date(d + 'T12:00:00')) ? d : new Date().toISOString().slice(0, 10));
 const DEPARTMENTS = ['Tech', 'Marketing', 'Analytics']; // the form's dropdown
 
 function validateAndBuild(input) {
@@ -86,7 +87,8 @@ function validateAndBuild(input) {
     submittedAt: new Date().toISOString(),
     name: str(input.name, 100),
     team: str(input.team, 100),
-    weekOf: mondayOf(str(input.weekOf, 10)),
+    date: validDay(str(input.date || input.weekOf, 10)), // the exact date the person picked (default: today)
+    weekOf: '', // Monday of that week, used to group and filter
     summary: str(input.summary, 300),
     accomplishments: str(input.accomplishments),
     deliverables: (Array.isArray(input.deliverables) ? input.deliverables : String(input.deliverables || '').split('\n'))
@@ -95,6 +97,7 @@ function validateAndBuild(input) {
     blockers: str(input.blockers),
     tools: [],
   };
+  c.weekOf = mondayOf(c.date);
   if (!c.name) errors.push('Your name is required.');
   if (!c.team) errors.push('Team or department is required.');
   else if (!DEPARTMENTS.includes(c.team)) errors.push(`Pick a department: ${DEPARTMENTS.join(', ')}.`);
@@ -163,14 +166,14 @@ function exportCheckinsCsv(all, usage = []) {
     return aggCache.get(week).get(Usage.personKey(name)) || {};
   };
   const rows = [[
-    'Submitted At', 'Week Of', 'Name', 'Team/Department', 'Summary of Week', 'Weekly Accomplishments',
+    'Submitted At', 'Date', 'Week Of', 'Name', 'Team/Department', 'Summary of Week', 'Weekly Accomplishments',
     'Deliverables', 'Goals for Upcoming Week', 'Challenges/Blockers', '[Auto] AI Minutes Working',
     '[Auto] Human Interaction Minutes', '[Auto] Minutes Reviewing AI Output', '[Auto] Tokens Input', '[Auto] Questions to AI',
     '[Auto] Done Without Human in Loop (%)', '[Auto] Usage Pattern', 'Tools Evaluated (name - rating/5)', 'ID',
   ]];
   for (const c of all.filter(x => x.type !== 'tech')) {
     const m = aggFor(c.weekOf, c.name);
-    rows.push([c.submittedAt, c.weekOf, c.name, c.team, c.summary, c.accomplishments, (c.deliverables || []).join('; '),
+    rows.push([c.submittedAt, c.date || '', c.weekOf, c.name, c.team, c.summary, c.accomplishments, (c.deliverables || []).join('; '),
       c.goals, c.blockers, m.aiMinutes, m.humanMinutes, m.reviewMinutes, m.tokensInput, m.humanQuestions,
       m.autonomyPct, m.pattern?.label, (c.tools || []).map(t => `${t.name} - ${t.rating}/5`).join('; '), c.id]);
   }
@@ -184,10 +187,10 @@ function exportUsageCsv(usage) {
   return toCsv(rows);
 }
 function exportToolsCsv(all, host) {
-  const rows = [['Week Of', 'Tool/Technology', 'Rating (1-5)', 'Link', 'Short Description', 'How It Was Used',
+  const rows = [['Date', 'Week Of', 'Tool/Technology', 'Rating (1-5)', 'Link', 'Short Description', 'How It Was Used',
     'Difficulties', 'How Others Could Use It', 'Evaluated By', 'Team/Department', 'Attachments']];
   for (const c of all) for (const t of c.tools || []) {
-    rows.push([c.weekOf, t.name, t.rating, t.link, t.description, t.use, t.difficulties, t.othersUse, c.name, c.team,
+    rows.push([c.date || '', c.weekOf, t.name, t.rating, t.link, t.description, t.use, t.difficulties, t.othersUse, c.name, c.team,
       (t.attachments || []).map(a => `http://${host}${a.url}`).join(' ')]);
   }
   return toCsv(rows);
@@ -219,10 +222,10 @@ const server = http.createServer(async (req, res) => {
         await store.discardFiles(c.id);
         return send(res, e.status || 400, { errors: [e.message] });
       }
-      const mdName = `${c.weekOf}_${slug(c.name)}_${c.id.slice(0, 8)}.md`;
+      const mdName = `${c.date}_${slug(c.name)}_${c.id.slice(0, 8)}.md`;
       c.markdownPath = `central-repo/${mdName}`;
       await store.add(c);
-      if (c.aiReport) await store.addUsage([buildUsage({ ...c.aiReport, employee: c.name, team: c.team, day: c.weekOf,
+      if (c.aiReport) await store.addUsage([buildUsage({ ...c.aiReport, employee: c.name, team: c.team, day: c.date,
         source: `Uploaded report${c.aiReport.aiTools ? ' (' + c.aiReport.aiTools + ')' : ''}` })]);
       await store.saveMarkdown(mdName, toMarkdown(c)).catch(e => console.error('Markdown copy failed:', e.message));
       console.log(`[${new Date().toLocaleTimeString()}] New check-in from ${c.name} (${c.team}), ${c.tools.length} tool(s)`);

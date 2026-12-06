@@ -42,6 +42,9 @@ const weekLabel = w => {
   const d = new Date(w + 'T12:00:00');
   return isNaN(d) ? w : 'Week of ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 };
+// The exact date the person entered (older entries without one fall back to the day they were submitted)
+const dayOf = c => c.date || (c.submittedAt ? new Date(new Date(c.submittedAt) - new Date(c.submittedAt).getTimezoneOffset() * 60000).toISOString().slice(0, 10) : c.weekOf);
+const dateLabel = c => { const d = new Date(dayOf(c) + 'T12:00:00'); return isNaN(d) ? dayOf(c) : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); };
 const stars = r => '★'.repeat(Math.round(r)) + '☆'.repeat(5 - Math.round(r));
 function safeUrl(u) {
   try { const x = new URL(u, location.href); return ['http:', 'https:'].includes(x.protocol) ? x.href : null; }
@@ -235,7 +238,7 @@ function personCard(c) {
     h('span', { class: 'who' }, c.name + ':'),
     h('span', { class: 'summary' }, c.summary || firstLine(c.accomplishments)),
     (u => u ? badge(u.pattern) : null)(usageFor(c.name, c.weekOf)),
-    h('span', { class: 'meta' }, `${c.team} · ${weekLabel(c.weekOf).replace('Week of ', '')}`),
+    h('span', { class: 'meta' }, `${c.team} · ${dateLabel(c)}`),
     h('span', { class: 'chev', 'aria-hidden': 'true' }, '›'));
   wrap.append(pill);
   if (!open) return wrap;
@@ -276,13 +279,13 @@ const block = (title, text) => h('div', { class: 'block' }, h('h3', {}, title), 
 const tileSm = (l, v) => h('div', { class: 'tile' }, h('div', { class: 'label' }, l), h('div', { class: 'value' }, v));
 
 function peopleTable(list) {
-  const cols = ['Week', 'Name', 'Team', 'Summary', 'Accomplishments', 'Goals', 'Blockers', 'AI min', 'Human min', 'Review min', 'Tokens', 'Qs', 'No-human %', 'Usage pattern', 'Tools (rating)'];
+  const cols = ['Date', 'Week of', 'Name', 'Team', 'Summary', 'Accomplishments', 'Goals', 'Blockers', 'AI min', 'Human min', 'Review min', 'Tokens', 'Qs', 'No-human %', 'Usage pattern', 'Tools (rating)'];
   return h('div', { class: 'table-wrap' }, h('table', {},
     h('thead', {}, h('tr', {}, ...cols.map(c => h('th', {}, c)))),
     h('tbody', {}, ...list.map(c => {
       const m = usageFor(c.name, c.weekOf) || {};
       return h('tr', {},
-        h('td', {}, c.weekOf), h('td', {}, c.name), h('td', {}, c.team),
+        h('td', {}, dayOf(c)), h('td', {}, c.weekOf), h('td', {}, c.name), h('td', {}, c.team),
         h('td', {}, h('div', { class: 'clip' }, c.summary)),
         h('td', {}, h('div', { class: 'clip' }, c.accomplishments)),
         h('td', {}, h('div', { class: 'clip' }, c.goals)),
@@ -294,7 +297,7 @@ function peopleTable(list) {
 }
 
 async function removeCheckin(c) {
-  if (!confirm(`Delete ${c.name}'s check-in for ${weekLabel(c.weekOf)}? This removes it for everyone.`)) return;
+  if (!confirm(`Delete ${c.name}'s check-in from ${dateLabel(c)}? This removes it for everyone.`)) return;
   const res = await fetch('/api/checkins/' + c.id, { method: 'DELETE' });
   if (res.ok) { toast('Check-in deleted'); load(); } else toast('Could not delete');
 }
@@ -308,7 +311,7 @@ function toolGroups() {
     for (const t of c.tools || []) {
       const key = t.name.trim().toLowerCase();
       const g = groups.get(key) || { key, name: t.name.trim(), link: '', evals: [], latest: '' };
-      g.evals.push({ ...t, by: c.name, team: c.team, weekOf: c.weekOf, at: c.submittedAt });
+      g.evals.push({ ...t, by: c.name, team: c.team, weekOf: c.weekOf, dateText: dateLabel(c), at: c.submittedAt });
       if (!g.link && t.link) g.link = t.link;
       if (g.name === g.name.toLowerCase() && t.name.trim() !== t.name.trim().toLowerCase()) g.name = t.name.trim();
       if (c.submittedAt > g.latest) g.latest = c.submittedAt;
@@ -350,7 +353,7 @@ function toolCard(g) {
   if (!open) return wrap;
   wrap.append(h('div', { class: 'tool-body' }, ...g.evals.sort((a, b) => b.at.localeCompare(a.at)).map(e => h('div', { class: 'eval' },
     h('div', { class: 'eval-head' },
-      h('strong', {}, e.by), h('span', { class: 'muted' }, `${e.team} · ${weekLabel(e.weekOf)}`),
+      h('strong', {}, e.by), h('span', { class: 'muted' }, `${e.team} · ${e.dateText}`),
       h('span', { class: 'starline' }, stars(e.rating)), h('span', {}, `${e.rating}/5`)),
     h('div', { class: 'eval-grid' },
       block('Description', e.description),
@@ -501,7 +504,7 @@ function resetForm() {
   form.reset();
   form.name.value = localStorage.getItem('checkin.name') || '';
   form.team.value = localStorage.getItem('checkin.team') || '';
-  form.weekOf.value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  form.date.value = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   $('#toolRows').replaceChildren(); addToolRow();
   setToolsOpen(state.formMode === 'tech');
   setUsageOpen(false); clearUsageReport();
@@ -538,8 +541,8 @@ form.addEventListener('submit', async e => {
       delete t._files;
     }
     const tech = state.formMode === 'tech';
-    const payload = tech ? { type: 'tech', name: form.name.value, team: form.team.value, weekOf: form.weekOf.value, tools } : {
-      name: form.name.value, team: form.team.value, weekOf: form.weekOf.value, summary: form.summary.value,
+    const payload = tech ? { type: 'tech', name: form.name.value, team: form.team.value, date: form.date.value, tools } : {
+      name: form.name.value, team: form.team.value, date: form.date.value, summary: form.summary.value,
       accomplishments: form.accomplishments.value, deliverables: form.deliverables.value, goals: form.goals.value,
       blockers: form.blockers.value, tools, ...(state.aiReport ? { aiReport: state.aiReport } : {}),
     };
@@ -577,7 +580,7 @@ $('#mdImport').addEventListener('change', async e => {
   const f = e.target.files[0]; if (!f) return;
   const c = window.CheckinMD.fromMarkdown(await f.text());
   for (const k of ['name', 'team', 'summary', 'accomplishments', 'goals', 'blockers']) if (c[k]) form[k].value = c[k];
-  if (c.weekOf) form.weekOf.value = c.weekOf;
+  if (c.date || c.weekOf) form.date.value = c.date || c.weekOf;
   if (c.deliverables?.length) form.deliverables.value = c.deliverables.join('\n');
   if (c.tools?.length) { $('#toolRows').replaceChildren(); c.tools.forEach(addToolRow); setToolsOpen(true); }
   updateWordCount(); e.target.value = '';
