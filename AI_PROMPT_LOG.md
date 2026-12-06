@@ -329,4 +329,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Grammar-checked paragraph 2 while keeping Daxton's wording, checked it against the app (the six tiles at the top, and the chart's three metrics: AI working, human interaction, reviewing AI output), and saved both paragraphs as the tutorial in `TUTORIAL_AND_LOOM_PREP.md`. Flagged one accuracy point: "SQL database" is true for the public Render + Supabase version (Postgres), but the Claude preview link uses Claude's shared database, so "a shared cloud database" is the safe wording if he submits the preview link.
 
+### Prompt 36 (Question 4 thread)
+> also the run was a success with no rows returned. now what?
+
+**Claude's response:** Supabase setup is done. Gave the Render steps: sign up with GitHub → New + → Web Service → Public Git Repository (repo URL) → Name `ai-logger`, Node, branch main, build `npm install`, start `node server.js`, Free → environment variables `SUPABASE_URL`, `SUPABASE_KEY`, `USAGE_API_KEY` → Deploy, then send the onrender.com link (never the keys) so Claude can test it.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
