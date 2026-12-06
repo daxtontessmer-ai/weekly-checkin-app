@@ -267,4 +267,11 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Yes. A Supabase organization is just the account container for projects. Name it anything, Type: Personal, Plan: Free ($0, not Pro), then Create organization, which leads to the New project screen.
 
+### Prompt 26 (Question 4 thread)
+> here is the databse password. save it. [password removed]
+
+*(The password Daxton pasted is left out on purpose: this log is public on GitHub.)*
+
+**Claude's response:** Declined to store the database password anywhere, because the log and code are in a public repo. The app never uses that password; it only needs the Project URL and the Secret key, set privately in Render. Suggested keeping it in Apple Passwords, and optionally resetting it (Project Settings → Database) since it was pasted in chat. Next step: run the SQL in step 2.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
