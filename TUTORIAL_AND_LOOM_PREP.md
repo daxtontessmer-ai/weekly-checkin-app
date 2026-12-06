@@ -14,7 +14,7 @@
 
 ## Tutorial draft (1–2 paragraphs)
 
-The Innovation Team Check-In app collects weekly status updates and emerging-technology evaluations
+AI Logger collects weekly status updates and emerging-technology evaluations
 from everyone on the team and shows them on one shared dashboard. Open the app (the shared link, or run
 `node server.js` in the Question 4 folder and go to http://localhost:3000) and click **+ Submit check-in**.
 Enter your name, pick your department (Tech, Marketing or Analytics), choose the date, write a 1–20 word

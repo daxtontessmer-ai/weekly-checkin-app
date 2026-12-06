@@ -1,4 +1,4 @@
-# Question 4: AI Prompts, Tools & How AI Improved the Work
+# Question 4 (AI Logger): AI Prompts, Tools & How AI Improved the Work
 
 Running log for the Weekly Check-In & Emerging-Tech Evaluation app. Every prompt (in the Question 4
 thread and in the project chat) is copied **verbatim**, with Claude's response underneath.
@@ -314,5 +314,12 @@ design spec. Claude built the app from them (transcription further down).
 > give me the draft and what is the 2 paragrpah ssupposed to explain?
 
 **Claude's response:** Explained that the exam's "Tutorial: 1–2 paragraphs + short Loom" is a first-time user how-to: paragraph 1 = how to open the app and fill out/submit the form; paragraph 2 = how the data is saved and how to read the dashboard. The prompts, tools and how AI helped belong in the separate AI section. Pasted the full 2-paragraph draft (from `TUTORIAL_AND_LOOM_PREP.md`) for Daxton to rewrite in his own words.
+
+### Prompt 34 (Question 4 thread)
+> Let's name this app the AI Logger. change th title. 
+>
+> Now here is my first pargarph for the tutorial: AI logger. Can be opened through the link to the web app. From any computer device. Your landing page shows a summary of how employees have been using their AI period. My idea behind this is that employees will not actually submit the objective facts and data about how they've used AI, but rather whatever integrative AI across said company will automatically track these stats and upload them through this form every week so that it is a performance check to see how people are using AI, Not how they think they're using it or how they'd like you to believe they're using it. Or what they think about AI. But there still is a place for them to submit their weekly update on projects at the top of the screen, it's called Submit Check-in. Click it, and you have all the necessary fields available with an additional pill at the bottom to submit new AI tech. There is an additional pill at the top of the screen called Submit New Tech, which takes you just to the form to submit new AI that you've used. Although you can also submit that through the first form I talked about.
+
+**Claude's response:** Renamed the app **AI Logger** (page title, header, README, tutorial draft, and the preview's title); the repo and Render service names stay the same so links don't break. Gave feedback on Daxton's tutorial paragraph 1: the idea (objective, auto-tracked AI usage instead of self-reporting) is strong and clearly his; fixed the sentence fragments, pointed out two accuracy details (the top items are buttons, and the form also has the AI usage report upload pill, the stand-in until a company platform sends data automatically), and returned a lightly cleaned version that keeps his wording.
 
 <!-- Add later prompts below, each verbatim with Claude's response. -->

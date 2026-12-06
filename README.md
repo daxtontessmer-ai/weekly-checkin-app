@@ -1,4 +1,4 @@
-# Weekly Check-In & Emerging-Tech Evaluation App
+# AI Logger: Weekly Check-In & Emerging-Tech Evaluation App
 **AI Innovation Final Exam, Question 4 (Hands-On Challenge #1)** · Daxton Tessmer
 
 A lightweight internal web app where innovation-team members submit a weekly status
