@@ -242,4 +242,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Confirmed every prompt is logged verbatim in this file (Prompts 0 to 20, with the notebook photos at the top). Then broke the project down against the 8 notebook requirements: 1 app, 2 dashboard with two pills, 3 persistent storage, 4 this log, 5 the ZIP, all done by Claude; 6 tutorial + Loom, 7 dashboard screenshot, 8 form screenshot, which Daxton does himself (draft tutorial and Loom outline are in `TUTORIAL_AND_LOOM_PREP.md`). The only open build step is the optional public deploy (Supabase + Render); without it the professor's "live URL or video proof" requirement is met by the Loom.
 
+### Prompt 21 (Question 4 thread)
+> stop rebuilding the zip afer every change. just rebuild it one time at the very end before we submit. wouldn't that save usage?
+
+**Claude's response:** Agreed. Zipping is quick, but copying the ~1 MB zip to the Mac after every change adds up. From now on the ZIP is built once, at the very end, right before submitting. The prompt log, code and GitHub still update every turn.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
