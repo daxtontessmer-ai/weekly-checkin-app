@@ -361,4 +361,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Explained that this was the Supabase **project ID**, not the API key. It's safe to share and gives the Project URL (`https://<project-id>.supabase.co`) for `SUPABASE_URL`. The **Secret key** (`sb_secret_…`, on the API Keys page) is still needed and should go straight into Render as `SUPABASE_KEY`, not into the chat.
 
+### Prompt 42 (Question 4 thread)
+> i dont see the secret key
+
+**Claude's response:** Sent a direct link to the project's API Keys page. Explained that secret keys are hidden behind an eye or copy button, and to click "Add new secret key" if the list is empty; on the Legacy API Keys tab, the `service_role` key (Reveal) works too. Warned not to use the publishable or anon key, and offered to look at a screenshot with the key covered.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
