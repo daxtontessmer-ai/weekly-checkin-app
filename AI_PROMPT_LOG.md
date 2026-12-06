@@ -322,4 +322,11 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Renamed the app **AI Logger** (page title, header, README, tutorial draft, and the preview's title); the repo and Render service names stay the same so links don't break. Gave feedback on Daxton's tutorial paragraph 1: the idea (objective, auto-tracked AI usage instead of self-reporting) is strong and clearly his; fixed the sentence fragments, pointed out two accuracy details (the top items are buttons, and the form also has the AI usage report upload pill, the stand-in until a company platform sends data automatically), and returned a lightly cleaned version that keeps his wording.
 
+### Prompt 35 (Question 4 thread)
+> To read the dashboard, we have the main metrics of how people have been using their AI so the amount of time that the AI is worked the amount of tokens that they have input when messaging AI how much work was done without human input questions they asked at two AI and the minutes of interaction with the AI and then the total number of check-in. Then there's a graph of the three main metrics by person and at the bottom, we have pills where you can do an individual analysis of each person. The data is stored in an SQL database. So that anybody accessing this web page on different devices all see the same submissions and data Versus it being stored locally.
+>
+> Before you submit this, go look through my grammar and make sure the sentences make sense and look good. Then change this for the second paragraph.
+
+**Claude's response:** Grammar-checked paragraph 2 while keeping Daxton's wording, checked it against the app (the six tiles at the top, and the chart's three metrics: AI working, human interaction, reviewing AI output), and saved both paragraphs as the tutorial in `TUTORIAL_AND_LOOM_PREP.md`. Flagged one accuracy point: "SQL database" is true for the public Render + Supabase version (Postgres), but the Claude preview link uses Claude's shared database, so "a shared cloud database" is the safe wording if he submits the preview link.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->

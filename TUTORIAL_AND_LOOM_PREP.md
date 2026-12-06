@@ -12,26 +12,11 @@
 5. Screenshot: dashboard with weekly submissions
 6. Screenshot: the working form
 
-## Tutorial draft (1–2 paragraphs)
+## Tutorial (Daxton's paragraphs, grammar-checked by Claude)
 
-AI Logger collects weekly status updates and emerging-technology evaluations
-from everyone on the team and shows them on one shared dashboard. Open the app (the shared link, or run
-`node server.js` in the Question 4 folder and go to http://localhost:3000) and click **+ Submit check-in**.
-Enter your name, pick your department (Tech, Marketing or Analytics), choose the date, write a 1–20 word
-summary of your week, then your accomplishments, deliverables, goals for next week and blockers. Two
-optional pills keep the form short: **Upload your AI usage report** gives you a prompt to paste into
-whatever AI you used that week; it writes a small .md file with your AI minutes, human minutes, review
-time, tokens, questions and autonomy, which you upload. **New tech evaluated this week?** lets you add a
-tool with a description, link, 1–5 star rating, how you used it, difficulties, how others could use it,
-and pictures, video or audio. To log just a new tool, use **+ Submit new tech** at the top.
+AI Logger can be opened from any computer or device through the link to the web app. The landing page shows a summary of how employees have been using AI. My idea behind this is that employees will not submit the objective facts and data about how they've used AI themselves. Instead, whatever integrated AI the company uses will automatically track these stats and upload them every week, so it works as a performance check on how people are actually using AI, not how they think they're using it, how they'd like you to believe they're using it, or what they think about AI. Until that integration exists, employees can paste the provided prompt into their AI and upload the report it writes through the AI usage pill. There is still a place for employees to submit their weekly update on projects: the **Submit check-in** button at the top of the screen. Click it and you have all the necessary fields, with an additional pill at the bottom to submit new AI tech. The **Submit new tech** button at the top takes you straight to a form for submitting a new AI tool you've used, although you can also submit it through the check-in form.
 
-Every submission is saved to a shared database, not your browser, so it is still there after a refresh
-and anyone who opens the app on another computer sees the same entries. The dashboard has two pills at
-the top. **Weekly Updates** shows AI-vs-human time for the team and one "Name: summary" pill per person
-that opens their stats, deliverables and a usage badge (Innovating, Developing or Possible crutch, based
-on how much they delegate to AI and how much they review its work). **New Tech** groups every evaluation
-by tool with its average rating and link. A Table view, filters, and CSV/JSON export (opens in Excel)
-make it easy to report up to leadership.
+To read the dashboard, start with the main metrics at the top, which show how people have been using AI: the total number of check-ins, the time AI spent working, the minutes of human interaction with AI, the number of tokens employees input when messaging AI, the number of questions they asked AI, and how much work was done without human input. Below that is a graph of the three main metrics for each person: AI working time, human interaction time, and time spent reviewing AI output. At the bottom are pills for each person, where you can open an individual analysis. The data is stored in a SQL database, so anybody who accesses this web page on different devices sees the same submissions and data, instead of it being stored locally on one computer.
 
 ## Loom outline (~3–4 min)
 
