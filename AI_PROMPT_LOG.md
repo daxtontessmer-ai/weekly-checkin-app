@@ -252,4 +252,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Explained the storage layer (`lib/store.js`), which picks where data lives based on where the app runs: (1) local `node server.js` → `data/checkins.json` and `data/usage.json` with safe temp-file-then-rename writes saved one at a time, attachments in `data/uploads/`, and Markdown copies in `data/central-repo/`; (2) the Claude preview link → the artifact's shared database (`checkins` and `usage` collections, live updates, Contributor access needed to submit); (3) public Render + Supabase → Postgres tables `checkins` and `usage_events` plus a storage bucket, turned on by the `SUPABASE_URL`/`SUPABASE_KEY` environment variables, with the secret key kept on the server. AI usage numbers arrive either from the AI platform feed (`/api/usage`) or from the employee's uploaded .md report. Exports: CSV and JSON. This meets requirement 3 (data persists between users).
 
+### Prompt 23 (Question 4 thread)
+> When I say explain the data storage, I just mean the storage of the data. Whenever I fill out this form and I need it to stay in the app after I fill it out, and then it's in the app, and then say I reloaded it, or I went and I accessed this website from a different computer, I would still find the same data. Just for the standpoint of getting this assignment to the place it needs to be.
+
+**Claude's response:** Simpler answer: yes, it already works. A submitted form is saved to a shared database, not the browser, so reloading or opening the preview link on another computer or phone (signed into Claude) shows the same entries. A public no-login web address needs the Supabase + Render setup, which works the same way. Suggested proving it in the Loom: submit an entry, reload, then open the same link on a phone or second computer and show it's there (requirement 3).
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
