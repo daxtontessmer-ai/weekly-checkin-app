@@ -257,4 +257,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Simpler answer: yes, it already works. A submitted form is saved to a shared database, not the browser, so reloading or opening the preview link on another computer or phone (signed into Claude) shows the same entries. A public no-login web address needs the Supabase + Render setup, which works the same way. Suggested proving it in the Loom: submit an entry, reload, then open the same link on a phone or second computer and show it's there (requirement 3).
 
+### Prompt 24 (Question 4 thread)
+> let's set up the supabase then how do we do it
+
+**Claude's response:** Step-by-step Supabase setup: (1) sign in at supabase.com with GitHub → New project `weekly-checkin`, US region; (2) copy `supabase/schema.sql` from the GitHub repo → SQL Editor → New query → Run → confirm `checkins` and `usage_events` tables in Table Editor; (3) copy the Project URL (Project Settings → Data API) and the Secret key `sb_secret_…` (API Keys), kept in a private note and never pasted in chat. Next: Render setup using those two values.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
