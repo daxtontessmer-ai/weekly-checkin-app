@@ -274,4 +274,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Declined to store the database password anywhere, because the log and code are in a public repo. The app never uses that password; it only needs the Project URL and the Secret key, set privately in Render. Suggested keeping it in Apple Passwords, and optionally resetting it (Project Settings → Database) since it was pasted in chat. Next step: run the SQL in step 2.
 
+### Prompt 27 (Question 4 thread)
+> do i enable data api or what do i do now when creating the project
+
+**Claude's response:** Yes, enable the Data API, because the app reads and writes Supabase through it (REST). Keep the `public` schema, leave "automatically expose new tables" on, RLS either way (the SQL turns it on and the secret key bypasses it), pick a US region and the Free plan, then Create new project and run the SQL.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
