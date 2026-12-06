@@ -32,6 +32,7 @@ design spec. Claude built the app from them (transcription further down).
 | **Claude (Opus 5.5) in a Claude Project** | Project coordinator: stored the exam instructions as shared project context and started a dedicated Question 4 work thread. |
 | **Claude Code (cloud session with access to my Mac's exam folder)** | Read my handwritten notebook photos, turned them into a build plan, wrote all the code (Node server, front end, Markdown pipeline), tested it, fixed bugs, and wrote the README, tutorial draft and this log. |
 | **Playwright + headless Chromium (driven by Claude)** | Automated browser tests: filled and submitted the form, opened pills, checked a second user sees the new entry, took screenshots in light and dark mode for visual review. |
+| **Claude in Chrome** | Browser extension Claude used to fill out the Render deploy form in my own Chrome. |
 | **Node.js** | Runtime for the zero-dependency server and the command-line Markdown sender. |
 | **Pen + notebook (me)** | The original design: data flow, metrics, dashboard layout and requirements list. |
 
@@ -370,5 +371,10 @@ design spec. Claude built the app from them (transcription further down).
 > where do I put it. its copised
 
 **Claude's response:** Keep it in Notes for a moment, then: Render → sign in with GitHub → + New → Web Service → Public Git Repository (repo URL) → Name `ai-logger`, Node, main, build `npm install`, start `node server.js`, Free → Environment Variables `SUPABASE_URL` (Project URL), `SUPABASE_KEY` (paste the secret key here), `USAGE_API_KEY` (any long random text) → Deploy Web Service → send the onrender.com link once it says Live.
+
+### Prompt 44 (Question 4 thread)
+> I'm gonna ask you to computer use my computer nad complete this. it's in my open tab on chrome righ tnow
+
+**Claude's response:** Used **Claude in Chrome** (browser automation) to fill out Render's New Web Service form in a new tab: picked the `weekly-checkin-app` repo, named it `ai-logger`, Node, branch main, build `npm install`, start `node server.js`, switched the plan from the pre-selected $7 one to **Free ($0)**, set `SUPABASE_URL`, and used Render's Generate button for `USAGE_API_KEY`. Left the `SUPABASE_KEY` value and the final Deploy click to Daxton, because Claude doesn't type secret keys into websites.
 
 <!-- Add later prompts below, each verbatim with Claude's response. -->
