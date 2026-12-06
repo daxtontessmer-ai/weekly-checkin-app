@@ -310,4 +310,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Set a 5-minute reminder to retry the Supabase SQL. Rewrote `TUTORIAL_AND_LOOM_PREP.md` to match the current app: the submission list, a new 2-paragraph tutorial draft (department dropdown, required summary, AI usage report upload, shared storage), a 7-step Loom outline including the persistence demo (reload + second device), a screenshot checklist, and a sample `ai-usage-report.md` for demoing the upload.
 
+### Prompt 33 (Question 4 thread)
+> give me the draft and what is the 2 paragrpah ssupposed to explain?
+
+**Claude's response:** Explained that the exam's "Tutorial: 1–2 paragraphs + short Loom" is a first-time user how-to: paragraph 1 = how to open the app and fill out/submit the form; paragraph 2 = how the data is saved and how to read the dashboard. The prompts, tools and how AI helped belong in the separate AI section. Pasted the full 2-paragraph draft (from `TUTORIAL_AND_LOOM_PREP.md`) for Daxton to rewrite in his own words.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
