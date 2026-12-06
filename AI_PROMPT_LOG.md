@@ -354,4 +354,11 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Pointed to the gear icon at the bottom of Supabase's left icon bar (or the API Keys page URL as a shortcut); Data API has the Project URL and API Keys has the Secret key.
 
+### Prompt 41 (Question 4 thread)
+> [project ID removed] Here is the api key
+
+*(Supabase project ID left out of this public log.)*
+
+**Claude's response:** Explained that this was the Supabase **project ID**, not the API key. It's safe to share and gives the Project URL (`https://<project-id>.supabase.co`) for `SUPABASE_URL`. The **Secret key** (`sb_secret_…`, on the API Keys page) is still needed and should go straight into Render as `SUPABASE_KEY`, not into the chat.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
