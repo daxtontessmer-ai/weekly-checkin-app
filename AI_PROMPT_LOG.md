@@ -247,4 +247,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Agreed. Zipping is quick, but copying the ~1 MB zip to the Mac after every change adds up. From now on the ZIP is built once, at the very end, right before submitting. The prompt log, code and GitHub still update every turn.
 
+### Prompt 22 (Question 4 thread)
+> explain how the data storage works
+
+**Claude's response:** Explained the storage layer (`lib/store.js`), which picks where data lives based on where the app runs: (1) local `node server.js` → `data/checkins.json` and `data/usage.json` with safe temp-file-then-rename writes saved one at a time, attachments in `data/uploads/`, and Markdown copies in `data/central-repo/`; (2) the Claude preview link → the artifact's shared database (`checkins` and `usage` collections, live updates, Contributor access needed to submit); (3) public Render + Supabase → Postgres tables `checkins` and `usage_events` plus a storage bucket, turned on by the `SUPABASE_URL`/`SUPABASE_KEY` environment variables, with the secret key kept on the server. AI usage numbers arrive either from the AI platform feed (`/api/usage`) or from the employee's uploaded .md report. Exports: CSV and JSON. This meets requirement 3 (data persists between users).
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
