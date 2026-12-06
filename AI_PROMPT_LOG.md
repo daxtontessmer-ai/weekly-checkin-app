@@ -294,4 +294,15 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Asked for the exact red error text or a screenshot. Likely causes: the project was still provisioning (wait, then run again), or extra characters (` ``` ` / "sql") were copied with the query. Fallback: run it without the last `insert into storage.buckets…` lines and create the public `checkin-files` bucket by hand in Storage.
 
+### Prompt 31 (Question 4 thread)
+> ```
+> Failed to run sql query: FATAL:  28P01: password authentication failed for user "postgres"
+> ```
+>
+> ```
+> . If you recently created this project, wait a moment and try again.
+> ```
+
+**Claude's response:** Diagnosed it as a brand-new project still finishing setup (or a just-reset password still applying), not a problem with the SQL. Fix: wait 2 to 3 minutes, refresh the page and run again; if it still fails after ~5 minutes, check the project status on the home page.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
