@@ -235,4 +235,11 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** The app was rounding every entry's date down to the Monday of its week (Dec 6, 2026 is a Sunday, so it became Nov 30) and only showing that Monday. Changed it so the form's field is now **Date** (defaults to today), the exact date is saved and shown on each person's pill, in the table (new "Date" column next to "Week of"), on tech evaluations and in all CSV exports. The Monday "week of" is still kept behind the scenes so the week filter and weekly AI-usage totals group correctly. Older entries without a saved date show the day they were submitted. Daxton's Dec 6 entry in the shared preview database was given its date.
 
+### Prompt 20 (Question 4 thread)
+> and you're still keeping track of all the prompts I am uploading? 
+>
+> break down the whole project as we have it so far and al the parts of the submission. reference the 8 things that are required for the submission that I wrote out on the paper picture i sent you
+
+**Claude's response:** Confirmed every prompt is logged verbatim in this file (Prompts 0 to 20, with the notebook photos at the top). Then broke the project down against the 8 notebook requirements: 1 app, 2 dashboard with two pills, 3 persistent storage, 4 this log, 5 the ZIP, all done by Claude; 6 tutorial + Loom, 7 dashboard screenshot, 8 form screenshot, which Daxton does himself (draft tutorial and Loom outline are in `TUTORIAL_AND_LOOM_PREP.md`). The only open build step is the optional public deploy (Supabase + Render); without it the professor's "live URL or video proof" requirement is met by the Loom.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
