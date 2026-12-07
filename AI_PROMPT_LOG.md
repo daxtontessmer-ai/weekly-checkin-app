@@ -446,4 +446,21 @@ design spec. Claude built the app from them (transcription further down).
 
 **Why:** Daxton asked a different AI to review the project code so the app isn't checked only by the AI that wrote it.
 
-**ChatGPT's response:** waiting on Daxton to share ChatGPT's reply. What it found, and anything that was changed because of it, will be added here.
+**ChatGPT's response (recommended fixes, as Daxton pasted them):**
+
+| Priority | Finding | Recommended fix |
+|---|---|---|
+| High | `server.js:205–264` exposes check-ins, usage records, exports, and deletion without sign-in at the application layer. The usage write endpoint requires an API key only if one is configured. | Require sign-in for team data, restrict deletion and full exports by role, and require a key for automated usage submissions. |
+| High | `server.js:227–230` saves the check-in before its usage report. If the second write fails, the user can receive an error even though the check-in was saved. A retry can create a duplicate. | Save both in one database transaction, or make retries safe with a stable submission ID. Report Markdown export failures separately. |
+| Medium | `lib/store.js:21–30` treats an unreadable JSON database as empty. The next submission can overwrite the existing file with only the new record. | Reject writes when the file can’t be read or parsed. Preserve the original file for recovery. |
+| Medium | `server.js:156–160` correctly quotes CSV fields, but spreadsheet apps can still interpret user-entered text as formulas. | Neutralize formula-like values in text fields before CSV export. |
+
+> put these recommended fixes down: [the table above]
+
+**Claude's response (checked each finding against the live app):** Recorded the table, not implemented yet.
+1. **No sign-in: applies to the live site.** Anyone with the URL can view, export and delete. This was an intentional choice for a class demo (the professor must be able to open it without an account). The usage-key part is already covered live: `USAGE_API_KEY` is set on Render, so `/api/usage` rejects writes without the key.
+2. **Check-in saved before usage report: applies live**, but only when someone uploads an AI usage report and the second Supabase write fails.
+3. **Unreadable JSON file treated as empty: local mode only.** The live site uses Supabase, not the JSON file.
+4. **CSV formula injection: applies live** to the CSV exports.
+
+**How AI helped:** using a second AI (ChatGPT) as an independent reviewer caught risks the building AI (Claude) had not flagged, and Claude verified which ones apply to the deployed version.
