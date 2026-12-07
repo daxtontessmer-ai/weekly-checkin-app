@@ -438,3 +438,12 @@ design spec. Claude built the app from them (transcription further down).
 - **New Tech no longer merges tools:** each evaluation is its own pill showing tool, that person's stars and rating, link, and "by NAME". No averaging. Removed the "Most evaluated" sort (it only made sense for merged pills). Clicking a tool chip on a person's weekly pill opens that person's evaluation.
 - **Small bug found while testing:** a tool with no link showed the site's own address as its link; it now says "no link".
 - Tested locally with two Cursor evaluations (5/5 by Ann, 2/5 by Bob): two separate pills, no console errors. Pushed to GitHub, so Render redeploys the live site; rebuilt the preview artifact.
+
+### Prompt 55 (sent to ChatGPT, outside Claude)
+**AI tool used:** ChatGPT (independent code review, a second AI checking Claude's work)
+
+> check the code in teh file "question 4 - AI Innovation Exam" folder and see what you could correct and what's working well
+
+**Why:** Daxton asked a different AI to review the project code so the app isn't checked only by the AI that wrote it.
+
+**ChatGPT's response:** waiting on Daxton to share ChatGPT's reply. What it found, and anything that was changed because of it, will be added here.
