@@ -387,4 +387,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Read the Render logs in Chrome: the app stopped at startup with the new clear error, "SUPABASE_KEY contains hidden "•" characters", so the key in Render was still the masked copy. Opened the Supabase API Keys page and Render's Environment page in Daxton's Chrome and told him to copy the key with the copy icon (or create a new secret key), paste it into `SUPABASE_KEY`, and click Save, rebuild, and deploy.
 
+### Prompt 47 (Question 4 thread)
+> i did it
+
+**Claude's response:** Watched the redeploy in Render (via Claude in Chrome): the log showed "Shared storage: Supabase (Postgres table "checkins" …)". Tested the live site at **https://ai-logger-8vyl.onrender.com**: `/api/health` returned ok with Supabase storage, then saved the 3 labeled demo check-ins (with AI usage reports) through the live API, and they came back from the database (3 check-ins, 3 usage records). The dashboard loaded them correctly (14.2 h AI working time, 1 innovating and 2 possible crutch). Also renamed the server's startup message to "AI Logger is running". **Result:** the app is publicly deployed, and every submission from any device is stored in one Postgres database (requirement 3 plus the exam's live URL).
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->

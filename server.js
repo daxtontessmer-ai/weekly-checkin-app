@@ -284,7 +284,7 @@ const server = http.createServer(async (req, res) => {
 
 server.listen(PORT, '0.0.0.0', async () => {
   const ips = Object.values(os.networkInterfaces()).flat().filter(i => i && i.family === 'IPv4' && !i.internal).map(i => i.address);
-  console.log('\nWeekly Check-In & Tech Evaluation app is running');
+  console.log('\nAI Logger is running');
   console.log(`  On this computer:   http://localhost:${PORT}`);
   ips.forEach(ip => console.log(`  For teammates (same Wi-Fi): http://${ip}:${PORT}`));
   try { console.log(`  Shared storage:     ${store.kind}  (${(await store.list()).length} check-ins loaded)`); }
