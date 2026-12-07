@@ -414,4 +414,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Not a bug: Claude had typed "Codex" into the New Tech page's Search box to find the phone entry, and that filter was still applied in the tab. Clearing the search or reloading shows all 6 tools (Cursor, Claude Code, Runway, Gemini in Google Sheets, Perplexity, Codex); all 8 entries are still in the database.
 
+### Prompt 52 (project chat, forwarded, with 6 screenshots)
+> now add these screenshots and label them accordingly. several of them shows the dispaly of the data and then 2 show the functional forms for tech and weekly update submmissions. put these in the zip file in a file titled "Screenshots"
+
+**Claude's response:** Looked at each image (the file times didn't match the content order), renamed them by what they show, and saved them to `Screenshots/`: 1 Weekly Updates list of all submissions, 2 one person's AI stats and usage pattern, 3 New Tech with all tools by rating, 4 the Codex evaluation with photo, 5 the New Tech evaluation form, 6 the Weekly check-in form. Rebuilt `Question 4 - Project.zip` with the folder included. The screenshots were kept out of the public GitHub repo because one shows a personal photo.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
