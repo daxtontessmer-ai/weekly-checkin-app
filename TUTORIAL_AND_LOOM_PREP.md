@@ -26,7 +26,7 @@ To read the dashboard, start with the main metrics at the top, which show how pe
    new-tech pill, add a tool with a rating. Submit.
 3. **Weekly Updates** (45 s): your entry appears; chart + tiles; open your pill (stats, deliverables, badge);
    open a "Possible crutch" demo person and read the reasons; Table view; filter by week.
-4. **New Tech** (30 s): + Submit new tech → add one tool → it opens on the New Tech page grouped by tool.
+4. **New Tech** (30 s): + Submit new tech → add one tool → it opens on the New Tech page as its own pill (each person's rating shows separately).
 5. **Persistence** (30 s): reload the page, entry is still there; open the same link on your phone or a
    second computer and show the same data. (That's requirement 3.)
 6. **Export** (15 s): Check-ins CSV → open in Excel/Numbers.

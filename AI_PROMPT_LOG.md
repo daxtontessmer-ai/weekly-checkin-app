@@ -85,13 +85,13 @@ design spec. Claude built the app from them (transcription further down).
 
 #### How AI improved the design
 - Suggested showing chart values in a **Table view** too, so every number is readable without hovering (accessibility), and kept the chart to a single minutes axis instead of mixing minutes and tokens on one chart (tokens/questions became stat tiles).
-- Grouped New Tech **case-insensitively by tool name** and averaged ratings, so "Cursor" from two people is one pill with "2 evaluations."
+- New Tech originally grouped tools by name and averaged ratings. Daxton later had this changed (Prompt 54): every evaluation is now its own pill with its own rating and the evaluator's name, so two people rating Cursor show up separately.
 - Added live auto-refresh (every 8 s) so a teammate's submission appears on everyone's dashboard without reloading: makes the multi-user requirement visible in the Loom.
 - Added server-side validation (required fields, 1–5 rating, file type/size limits) so bad data can't get into the shared database even if someone bypasses the form.
 
 #### How AI improved the code
 - Zero dependencies (only built-in Node modules) → nothing to install, `node server.js` just works.
-- **Safe concurrent writes:** submissions are queued and written atomically (temp file + rename), so two people submitting at once can't corrupt `checkins.json`.
+- **Safe concurrent writes:** the live app stores every submission as its own row in a Supabase (Postgres) database, so two people submitting at once can't overwrite each other. (When run locally without Supabase, it falls back to a JSON file written atomically: temp file + rename.)
 - **Security basics:** all user text is rendered with `textContent` (no HTML injection), links are limited to http/https, static file paths are checked so `/uploads/../server.js` is refused (tested: 404).
 - Markdown conversion lives in one shared module (`lib/markdown.js`) used by the server, the command-line sender and the browser import button.
 
@@ -171,7 +171,7 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** "Yes, I'd split them. The one catch is that the exam lists the tool fields inside the Weekly Check-In Form, so the card above asks how far to separate them. Your auto-tracked metrics idea is stronger than self-reporting, so I'm building it in…" Claude asked (decision card) whether the weekly form should keep a short tools list or drop tools entirely, recommending keeping it because the exam lists tool fields under the check-in form.
 
-**How AI improved the design:** Claude flagged a rubric risk in the user's idea (removing tool fields from the weekly form could cost points) and proposed a compromise. It also turned "crutch vs. innovative" into objective, explainable signals instead of a subjective score: review time ÷ AI time, questions per AI hour, and % of work done without a human in the loop, with the reasons listed next to each badge and a note that it's a coaching heuristic, not a verdict.
+**How AI improved the design:** Claude flagged a rubric risk in the user's idea (removing tool fields from the weekly form could cost points) and proposed a compromise. The "crutch vs. innovating" signals were Daxton's own (AI working time, review time, tokens input, questions asked, and how much work was done without a human in the loop). Claude's part was implementing them: computing the ratios from his signals, showing the reasons next to each badge, and adding a note that it is a coaching heuristic, not a verdict.
 
 ### Prompt 11 (Question 4 thread)
 > Okay, let's have there be two forms. One form contains all of it, and that's the weekly update form where you can still go and submit a tech submission. But let's have the tech submission just be a pill in that form, and you have to click on that pill to enter further information. So it's not encouraging them necessarily to enter that. And then let's have a separate form that only links to the new tech submission. So the button at the top of the screen will now only link to the new tech submission will only link to the new tech submission part of the form, but the weekly update will still have the tech part of the form.
@@ -429,3 +429,12 @@ design spec. Claude built the app from them (transcription further down).
 **Claude's response:** Reorganized the ZIP for the professor. The top level now holds only the submission: `START HERE.md` (live URL, Loom link, and a map of the folders), `1 - Loom Video` (the link as a file and a clickable shortcut), `2 - Tutorial`, `3 - Screenshots`, `4 - AI Prompts, Tools and How AI Helped` (this log and the notebook pages), and `5 - Persistence Test` (report and evidence). All code and config moved into `App Source Code (no need to open)`, which still runs with `node server.js`. The working folder and GitHub repo keep their normal layout so the live Render site isn't affected.
 
 <!-- Add later prompts below, each verbatim with Claude's response. -->
+
+### Prompt 54 (project chat, forwarded)
+> You didn't turn the crutch versus innovating into measurable signals. I gave you those signals to measure. As for merging the names of the text submissions, like cursor, I don't want you to merge them. They should be separate so we can see the individual ratings from each person.
+
+**Claude's response:** Corrected the log and changed the app:
+- **Log accuracy:** the Prompt 10 design note now credits Daxton with the crutch vs. innovating signals; Claude only implemented them. Also fixed an outdated line that still said data was written to `checkins.json` (the live app uses Supabase now).
+- **New Tech no longer merges tools:** each evaluation is its own pill showing tool, that person's stars and rating, link, and "by NAME". No averaging. Removed the "Most evaluated" sort (it only made sense for merged pills). Clicking a tool chip on a person's weekly pill opens that person's evaluation.
+- **Small bug found while testing:** a tool with no link showed the site's own address as its link; it now says "no link".
+- Tested locally with two Cursor evaluations (5/5 by Ann, 2/5 by Bob): two separate pills, no console errors. Pushed to GitHub, so Render redeploys the live site; rebuilt the preview artifact.

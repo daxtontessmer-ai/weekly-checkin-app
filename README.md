@@ -76,7 +76,7 @@ re-entry ("no human contact" step). Every web submission is also written out as 
    - Graph stats at the top: team *update metrics* (stat tiles + bar chart of AI working time vs. human interaction vs. time reviewing AI output, per person).
    - One pill per person: **"NAME: summary of week"** (10–20 words). Click the pill to open their **individual stats** (mini chart + tokens, questions, % done without a human), **outputs/deliverables**, accomplishments, goals and blockers.
 2. **New Tech**, organized by tool
-   - Pill = **Tool name + rating + link** (ratings averaged when several people evaluated the same tool).
+   - Pill = **Tool name + rating + link** + who evaluated it. Every evaluation is its own pill, so if two people rate Cursor you see both ratings separately (nothing is merged or averaged).
    - Click the pill to open the description: **use, difficulties, how others could use it**, plus any picture / video / audio attached.
 
 **AI-use metrics captured each week** (from my "Metrics for progress update" list): minutes AI spent

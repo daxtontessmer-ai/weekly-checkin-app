@@ -378,7 +378,6 @@ legend { font-weight: 700; padding-right: 8px; }
         <label>Sort by
           <select id="techSort">
             <option value="rating">Highest rated</option>
-            <option value="count">Most evaluated</option>
             <option value="recent">Most recent</option>
             <option value="az">A–Z</option>
           </select>
@@ -1049,6 +1048,7 @@ const dayOf = c => c.date || (c.submittedAt ? new Date(new Date(c.submittedAt) -
 const dateLabel = c => { const d = new Date(dayOf(c) + 'T12:00:00'); return isNaN(d) ? dayOf(c) : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }); };
 const stars = r => '★'.repeat(Math.round(r)) + '☆'.repeat(5 - Math.round(r));
 function safeUrl(u) {
+  if (!u || !String(u).trim()) return null;
   try { const x = new URL(u, location.href); return ['http:', 'https:'].includes(x.protocol) ? x.href : null; }
   catch { return null; }
 }
@@ -1259,7 +1259,7 @@ function personCard(c) {
     m.summaries?.length ? block('AI platform summary (latest)', m.summaries[0].text) : null,
     h('div', { class: 'block' }, h('h3', {}, 'Tools evaluated'),
       (c.tools || []).length ? null : h('p', { class: 'muted' }, 'None this week'),
-      h('div', { class: 'chips' }, ...(c.tools || []).map(t => h('button', { class: 'chip', title: 'Open in New Tech', onclick: () => jumpToTool(t.name) }, `${t.name} · ${t.rating}★`)))),
+      h('div', { class: 'chips' }, ...(c.tools || []).map(t => h('button', { class: 'chip', title: 'Open in New Tech', onclick: () => jumpToTool(t.name, c.id) }, `${t.name} · ${t.rating}★`)))),
   );
   const details = h('div', {},
     h('div', { class: 'block' }, h('h3', {}, 'Outputs / deliverables'),
@@ -1305,30 +1305,25 @@ async function removeCheckin(c) {
 }
 
 // ---------- render: new tech ----------
+// One pill per evaluation: the same tool from two people stays two pills, each with its own rating.
 function toolGroups() {
   const w = $('#techWeekFilter').value, q = $('#techSearch').value.trim().toLowerCase();
-  const groups = new Map();
+  let list = [];
   for (const c of state.checkins) {
     if (w && c.weekOf !== w) continue;
-    for (const t of c.tools || []) {
-      const key = t.name.trim().toLowerCase();
-      const g = groups.get(key) || { key, name: t.name.trim(), link: '', evals: [], latest: '' };
-      g.evals.push({ ...t, by: c.name, team: c.team, weekOf: c.weekOf, dateText: dateLabel(c), at: c.submittedAt });
-      if (!g.link && t.link) g.link = t.link;
-      if (g.name === g.name.toLowerCase() && t.name.trim() !== t.name.trim().toLowerCase()) g.name = t.name.trim();
-      if (c.submittedAt > g.latest) g.latest = c.submittedAt;
-      groups.set(key, g);
-    }
+    (c.tools || []).forEach((t, i) => {
+      const e = { ...t, by: c.name, team: c.team, weekOf: c.weekOf, dateText: dateLabel(c), at: c.submittedAt };
+      list.push({ key: `${c.id}-${i}`, name: t.name.trim(), toolKey: t.name.trim().toLowerCase(), checkinId: c.id,
+        link: t.link || '', evals: [e], latest: c.submittedAt, avg: Number(t.rating) || 0 });
+    });
   }
-  let list = [...groups.values()].map(g => ({ ...g, avg: g.evals.reduce((a, e) => a + e.rating, 0) / g.evals.length }));
-  if (q) list = list.filter(g => (g.name + ' ' + g.evals.map(e => [e.description, e.use, e.othersUse].join(' ')).join(' ')).toLowerCase().includes(q));
+  if (q) list = list.filter(g => [g.name, g.evals[0].by, g.evals[0].description, g.evals[0].use, g.evals[0].othersUse].join(' ').toLowerCase().includes(q));
   const sort = $('#techSort').value;
   list.sort({
-    rating: (a, b) => b.avg - a.avg || b.evals.length - a.evals.length,
-    count: (a, b) => b.evals.length - a.evals.length || b.avg - a.avg,
+    rating: (a, b) => b.avg - a.avg || b.latest.localeCompare(a.latest),
     recent: (a, b) => b.latest.localeCompare(a.latest),
-    az: (a, b) => a.name.localeCompare(b.name),
-  }[sort]);
+    az: (a, b) => a.name.localeCompare(b.name) || b.avg - a.avg,
+  }[sort] || ((a, b) => b.avg - a.avg));
   return list;
 }
 
@@ -1340,14 +1335,14 @@ function renderTech() {
 
 function toolCard(g) {
   const open = state.openTools.has(g.key);
-  const wrap = h('div', { class: 'tool' + (open ? ' open' : ''), id: 'tool-' + g.key.replace(/[^a-z0-9]+/g, '-') });
+  const wrap = h('div', { class: 'tool' + (open ? ' open' : ''), id: 'tool-' + g.key.replace(/[^A-Za-z0-9]+/g, '-'), 'data-tool': g.toolKey });
   const url = safeUrl(g.link);
   const pill = h('div', { class: 'tool-pill', role: 'button', tabindex: 0, 'aria-expanded': String(open) },
     h('span', { class: 'tname' }, g.name),
     h('span', { class: 'starline', 'aria-label': `${g.avg.toFixed(1)} out of 5` }, stars(g.avg)),
     h('span', { class: 'score' }, g.avg.toFixed(1)),
     url ? h('a', { class: 'tlink', href: url, target: '_blank', rel: 'noopener', onclick: e => e.stopPropagation() }, url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '') + ' ↗') : h('span', { class: 'muted' }, 'no link'),
-    h('span', { class: 'count' }, `${g.evals.length} evaluation${g.evals.length > 1 ? 's' : ''} ›`));
+    h('span', { class: 'count' }, `by ${g.evals[0].by} ›`));
   const toggle = () => { state.openTools.has(g.key) ? state.openTools.delete(g.key) : state.openTools.add(g.key); wrap.replaceWith(toolCard(g)); };
   pill.addEventListener('click', toggle);
   pill.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
@@ -1371,12 +1366,13 @@ function mediaEl(a) {
   if (a.type.startsWith('audio/')) return h('div', {}, h('div', { class: 'muted' }, a.name), h('audio', { src: a.url, controls: true }));
   return h('a', { href: a.url }, a.name);
 }
-function jumpToTool(name) {
-  const key = name.trim().toLowerCase();
-  state.openTools.add(key);
+function jumpToTool(name, checkinId) {
+  const toolKey = name.trim().toLowerCase();
   $('#techWeekFilter').value = ''; $('#techSearch').value = '';
+  const match = toolGroups().filter(g => g.toolKey === toolKey && (!checkinId || g.checkinId === checkinId));
+  match.forEach(g => state.openTools.add(g.key));
   setView('tech'); renderTech();
-  document.getElementById('tool-' + key.replace(/[^a-z0-9]+/g, '-'))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (match[0]) document.getElementById('tool-' + match[0].key.replace(/[^A-Za-z0-9]+/g, '-'))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 // ---------- views ----------
@@ -1556,7 +1552,7 @@ form.addEventListener('submit', async e => {
     toast(tech ? 'Tech evaluation saved for the whole team ✓' : 'Check-in saved for the whole team ✓');
     await load();
     if (tech) {
-      body.tools.forEach(t => state.openTools.add(t.name.trim().toLowerCase()));
+      (body.tools || []).forEach((t, i) => state.openTools.add(`${body.id}-${i}`));
       $('#techWeekFilter').value = ''; $('#techSearch').value = '';
       renderTech(); setView('tech');
     } else {
