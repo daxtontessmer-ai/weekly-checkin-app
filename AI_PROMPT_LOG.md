@@ -382,4 +382,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Found the live URL in the Render dashboard (`https://ai-logger-8vyl.onrender.com`) and tested `/api/health` in Chrome. It failed with "Cannot convert argument to a ByteString… character 8226": character 8226 is "•", so the `SUPABASE_KEY` had been copied while Supabase was still masking it. Asked Daxton to copy the key again with the copy icon and update it under Render → Environment. **AI debugging moment:** decoded the cryptic error from a single character code, and pushed a fix to `lib/store.js` so a masked key now gives a clear message at startup instead of failing on every request.
 
+### Prompt 46 (Question 4 thread)
+> it says it crashed whta do weo do
+
+**Claude's response:** Read the Render logs in Chrome: the app stopped at startup with the new clear error, "SUPABASE_KEY contains hidden "•" characters", so the key in Render was still the masked copy. Opened the Supabase API Keys page and Render's Environment page in Daxton's Chrome and told him to copy the key with the copy icon (or create a new secret key), paste it into `SUPABASE_KEY`, and click Save, rebuild, and deploy.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
