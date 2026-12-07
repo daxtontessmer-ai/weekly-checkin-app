@@ -464,3 +464,14 @@ design spec. Claude built the app from them (transcription further down).
 4. **CSV formula injection: applies live** to the CSV exports.
 
 **How AI helped:** using a second AI (ChatGPT) as an independent reviewer caught risks the building AI (Claude) had not flagged, and Claude verified which ones apply to the deployed version.
+
+### Prompt 56 (project chat, forwarded)
+> just keep them logged. app is functona enough for now but good to note safety concerns if we were really using this
+
+**Claude's response:** Left the app unchanged. The ChatGPT findings in Prompt 55 are now the **list of safety items to fix before real company use**:
+1. Add sign-in, and limit deleting and full exports by role.
+2. Save a check-in and its usage report together, or make retries safe so they can't create duplicates.
+3. In local JSON mode, refuse to write if the file can't be read, so data isn't overwritten.
+4. Neutralize formula-like text in CSV exports.
+
+For the class demo the site stays open without a login, so the professor can test it.
