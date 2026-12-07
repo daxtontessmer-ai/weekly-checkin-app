@@ -27,14 +27,20 @@ anyone on any device sees the same data.
 | 9 | Query the database directly in Supabase's SQL editor | ✅ 7 rows, the same names, teams and dates (screenshot 5) |
 | 10 | Full page reload of the dashboard | ✅ "Live · 7 submissions"; all pills and chart show (screenshot 6) |
 
-**Result: 10 of 10 passed.** Nothing was lost across 2 server restarts, multiple page reloads, or reads
+**Round 1 result: 10 of 10 passed.** Nothing was lost across 2 server restarts, multiple page reloads, or reads
 straight from the database.
 
-## Not tested from here
-- A second physical device. The test ran in one Chrome browser (Claude's own cloud machine is blocked from
-  onrender.com by its network rules). Because the server keeps no local copy and every browser reads the same
-  database, a phone or another computer sees the same data. Daxton can show this in the Loom: open the link
-  on a phone and point out the same entries.
+## Round 2: a second device (Mon Dec 7, 2026, 11:15–11:17 AM CT)
+
+| # | Test | Result |
+|---|------|--------|
+| 11 | Daxton submitted a **tech evaluation from his phone** (tool: **Codex**, 5/5) | ✅ server log 11:15:01 AM: "New check-in from Daxton Tessmer (Tech), 1 tool(s)" |
+| 12 | Read it back on a **different device** (Chrome on his laptop) through the live API | ✅ found: type tech, team Tech, date 2026-12-07, "Codex 5/5" (8 check-ins total) |
+| 13 | Query the database directly in Supabase | ✅ newest row: Daxton Tessmer · tech · Tech · Codex (screenshot 7) |
+| 14 | **Restart the server** in Render | ✅ startup log: "Supabase … (8 check-ins loaded)", up from 7 at the earlier start (screenshots 8–9) |
+| 15 | Open New Tech on the laptop after the restart and search "Codex" | ✅ Codex pill shows 5.0 stars, chatgpt.com link, 1 evaluation (screenshot 10) |
+
+**Result: 15 of 15 passed.** An entry made on a phone was visible on a laptop and survived a full server restart.
 
 ## Test entries
 `Test 1–4` and the `Demo –` entries are clearly labeled. Delete them from the dashboard before real use, or

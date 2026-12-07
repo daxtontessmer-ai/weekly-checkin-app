@@ -402,4 +402,11 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** https://ai-logger-8vyl.onrender.com, noting that the first load after being idle takes about 50 seconds on Render's free plan.
 
+### Prompt 50 (project chat, forwarded)
+> i just submitted a tech eval via my phone. let's demonstat persistance
+>
+> the tool was codex
+
+**Claude's response:** Found the phone entry (Daxton Tessmer, Tech, tech evaluation, Codex 5/5) through the live API from his laptop's Chrome, confirmed the row in Supabase's SQL editor, restarted the Render server (startup log: "8 check-ins loaded"), and showed Codex on the New Tech page on the laptop after the restart. Added "Round 2: a second device" to `PERSISTENCE_TEST.md` (15 of 15 passed) and 4 more screenshots (7–10) to `persistence-evidence/`.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
