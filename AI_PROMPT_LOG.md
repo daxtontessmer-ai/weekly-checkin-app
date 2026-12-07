@@ -377,4 +377,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Used **Claude in Chrome** (browser automation) to fill out Render's New Web Service form in a new tab: picked the `weekly-checkin-app` repo, named it `ai-logger`, Node, branch main, build `npm install`, start `node server.js`, switched the plan from the pre-selected $7 one to **Free ($0)**, set `SUPABASE_URL`, and used Render's Generate button for `USAGE_API_KEY`. Left the `SUPABASE_KEY` value and the final Deploy click to Daxton, because Claude doesn't type secret keys into websites.
 
+### Prompt 45 (Question 4 thread)
+> done
+
+**Claude's response:** Found the live URL in the Render dashboard (`https://ai-logger-8vyl.onrender.com`) and tested `/api/health` in Chrome. It failed with "Cannot convert argument to a ByteString… character 8226": character 8226 is "•", so the `SUPABASE_KEY` had been copied while Supabase was still masking it. Asked Daxton to copy the key again with the copy icon and update it under Render → Environment. **AI debugging moment:** decoded the cryptic error from a single character code, and pushed a fix to `lib/store.js` so a masked key now gives a clear message at startup instead of failing on every request.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
