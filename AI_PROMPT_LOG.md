@@ -419,4 +419,13 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Looked at each image (the file times didn't match the content order), renamed them by what they show, and saved them to `Screenshots/`: 1 Weekly Updates list of all submissions, 2 one person's AI stats and usage pattern, 3 New Tech with all tools by rating, 4 the Codex evaluation with photo, 5 the New Tech evaluation form, 6 the Weekly check-in form. Rebuilt `Question 4 - Project.zip` with the folder included. The screenshots were kept out of the public GitHub repo because one shows a personal photo.
 
+### Prompt 53 (project chat, forwarded)
+> Here is the link to the video. put this in the zip file as well in it's own place. 
+>
+> when he opens the zip file the main submission should be all the pop up in the folders. store all the other background directory things in a file that he doens't need to touch so it doesn't distract someone when they open the zip. 
+>
+> https://www.loom.com/share/996a83829f4e4c69a2c08908d44e6538
+
+**Claude's response:** Reorganized the ZIP for the professor. The top level now holds only the submission: `START HERE.md` (live URL, Loom link, and a map of the folders), `1 - Loom Video` (the link as a file and a clickable shortcut), `2 - Tutorial`, `3 - Screenshots`, `4 - AI Prompts, Tools and How AI Helped` (this log and the notebook pages), and `5 - Persistence Test` (report and evidence). All code and config moved into `App Source Code (no need to open)`, which still runs with `node server.js`. The working folder and GitHub repo keep their normal layout so the live Render site isn't affected.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
