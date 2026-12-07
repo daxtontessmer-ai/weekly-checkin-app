@@ -397,4 +397,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Ran 10 persistence tests on the live site with Claude in Chrome. It saved entries through the API and through the real web form, survived a redeploy and a manual **Restart service** (Render's startup log showed "3 check-ins loaded", then "6 check-ins loaded"), re-read the list 3 times, saved another entry after the restart, and confirmed the same 7 rows directly in Supabase's SQL editor. 10 of 10 passed. Wrote `PERSISTENCE_TEST.md` with the results and saved 6 screenshots in `persistence-evidence/`. It was honest that a second physical device wasn't tested (suggested showing a phone in the Loom).
 
+### Prompt 49 (Question 4 thread)
+> give me the url so that I can open it on my phone
+
+**Claude's response:** https://ai-logger-8vyl.onrender.com, noting that the first load after being idle takes about 50 seconds on Render's free plan.
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
