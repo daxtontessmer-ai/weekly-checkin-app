@@ -392,4 +392,9 @@ design spec. Claude built the app from them (transcription further down).
 
 **Claude's response:** Watched the redeploy in Render (via Claude in Chrome): the log showed "Shared storage: Supabase (Postgres table "checkins" …)". Tested the live site at **https://ai-logger-8vyl.onrender.com**: `/api/health` returned ok with Supabase storage, then saved the 3 labeled demo check-ins (with AI usage reports) through the live API, and they came back from the database (3 check-ins, 3 usage records). The dashboard loaded them correctly (14.2 h AI working time, 1 innovating and 2 possible crutch). Also renamed the server's startup message to "AI Logger is running". **Result:** the app is publicly deployed, and every submission from any device is stored in one Postgres database (requirement 3 plus the exam's live URL).
 
+### Prompt 48 (Question 4 thread)
+> test it multiple times and make sure it works. record this in teh project as well as evidence that it is persistant in keeping data
+
+**Claude's response:** Ran 10 persistence tests on the live site with Claude in Chrome. It saved entries through the API and through the real web form, survived a redeploy and a manual **Restart service** (Render's startup log showed "3 check-ins loaded", then "6 check-ins loaded"), re-read the list 3 times, saved another entry after the restart, and confirmed the same 7 rows directly in Supabase's SQL editor. 10 of 10 passed. Wrote `PERSISTENCE_TEST.md` with the results and saved 6 screenshots in `persistence-evidence/`. It was honest that a second physical device wasn't tested (suggested showing a phone in the Loom).
+
 <!-- Add later prompts below, each verbatim with Claude's response. -->
